@@ -1,5 +1,7 @@
 # Defence notes and detailed methodology
 
+> **Historical record (Stage 1, presented 2026-11-22).** Not updated. Its framing and design are superseded: the project now compares *where* physics enters a detector (five detectors D1–D5, including late fusion), and the physics-only baseline and normal-data threshold are method, not novelty. Current position: `../project_proposal.md`; reasons: `../research/gap_analysis/gap_analysis.md`.
+
 A study sheet for all three presenters. Sources: `project_proposal.md` (numbers in brackets are its references), `implementation_guide.md`, `decisions.md`.
 Labels used below: **Known** = checked in a source or in our data. **Our choice** = a setting we picked; it can change only before test results are seen, and every change is logged in `decisions.md`.
 

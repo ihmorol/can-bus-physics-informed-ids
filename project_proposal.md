@@ -1,250 +1,264 @@
-# Physics-Informed Intrusion Detection for Vehicle CAN Bus Networks
+# Where Should Physics Go? Physics-Informed Intrusion Detection on Real-Car CAN Data
 
-**CSE 4531 Computer Security, UIU. Project understanding and proposal source.**
-Use this file to understand the project and to pull material for the proposal document and slides. The step-by-step work is in [implementation_guide.md](implementation_guide.md). Technical terms are explained in [glossary.md](glossary.md).
+**CSE 4531 Computer Security, UIU. Project understanding and proposal source. Revised 2026-11-30 after the full-text gap analysis.**
 
-Every factual statement about other people's work carries a source number. Section 13 says how far each source was actually read. Nothing here is an experimental result of ours; no experiment has been run.
+Use this file to understand the project and to pull material for the proposal, slides and paper. The step-by-step work is in [implementation_guide.md](implementation_guide.md). Terms are explained in [glossary.md](glossary.md). Why the scope changed: [research/gap_analysis/gap_analysis.md](research/gap_analysis/gap_analysis.md) and `decisions.md` (2026-11-30).
+
+Every statement about other people's work carries a source ID from section 13, and section 13 says how far each source was read. Nothing here is an experimental result of ours; no detector has been built yet.
 
 ---
 
 ## 1. The project in three sentences
 
-Attackers who can send messages on a car's internal network can change values such as speed or steering angle while keeping the message timing normal. A car's signals are tied together by physics (four wheel speeds must agree with vehicle speed), so a false value should break those ties. We measure, on public recordings from a real car, whether using those physical ties helps an attack detector beyond what it learns from data alone.
+Attackers who can send messages on a car's internal network can change values such as wheel speed while keeping message timing normal. A car's signals are tied together by physics, so a false value should break those ties, and several earlier studies have added such physics to learned detectors, but each puts the physics in a different place. On public recordings from a real car, we compare the main places physics can go (extra inputs, a training penalty, or a separate check fused with the detector) against a physics-only and a data-only detector, all at one false-alarm budget fixed on normal driving.
 
 ## 2. Background (plain words)
 
-- **CAN bus.** The network that lets a car's control units (engine, brakes, steering) exchange short messages. Messages are not authenticated: a receiver cannot tell who sent one.
-- **Signal.** A physical value packed inside a message, for example wheel speed in km/h. A decoding file (DBC) says where each signal sits in the message bytes [1][2].
+- **CAN bus.** The network that lets a car's control units (engine, brakes, gearbox) exchange short messages. Messages are not authenticated: a receiver cannot tell who sent one.
+- **Signal.** A physical value packed inside a message, for example wheel speed in km/h. A decoding file (DBC) says where each signal sits [1][2].
 - **IDS.** Intrusion detection system: software that watches the traffic and raises an alarm on suspected attacks.
-- **Attack types** as defined by our dataset's authors [1]: *fuzzing* (random IDs and random message contents), *fabrication* (extra crafted messages for one ID), *suspension* (a unit is silenced), *masquerade* (a unit is silenced and its messages are replaced), *replay* (old legitimate messages are sent again).
-- **Physics-informed.** The detector is given known physical relations between signals, instead of having to discover every pattern from data.
+- **Attack types** as defined by our dataset's authors [1]: *fuzzing*, *fabrication*, *suspension*, *masquerade* (a unit is silenced and its messages are replaced), *replay*.
+- **Physics-informed.** The detector is given known physical relations between signals instead of having to discover every pattern from data.
+- **Placement.** Where the physics enters a learned detector: as extra input features, as a penalty in the training loss, or as a separate score combined with the detector's own score.
 
 **Threat model (our assumption; it matches how [1] and [3] build their attacks).**
 
-- The attacker can already send frames on the bus, for example through a compromised connected device such as a diagnostic tool [7]. We do not model how that access is gained.
-- The attacker can silence one control unit and send false values in its place: the masquerade case in [1]. Message timing is kept normal.
-- The defender sees only decoded signal values on the receiving side. The bus has no message authentication.
-- Stronger attacker, tested separately: changes several related signals together so they stay consistent with each other (the "consistent group" attack in section 10).
-- Out of scope: physical tampering with wires or sensors, attacks on the detector itself, and an attacker who knows our thresholds.
+- The attacker can already send frames on the bus, for example through a compromised connected device [11][N10]. How access is gained is not modelled.
+- The attacker can silence one control unit and send false values in its place, with normal timing (masquerade [1]).
+- The defender sees only decoded signal values on the receiving side.
+- Stronger attacker, tested separately: edits several related signals together so the physical relations still hold (full group), or nearly all of them (partial group).
+- Out of scope: physical tampering with sensors or wires, attacks on the detector itself, and an attacker who knows our thresholds.
 
 ## 3. Motivation
 
-- Detectors that look only at message timing or ID order cannot see an attack that keeps timing normal and changes only the values [3][8].
-- Signal-level detectors exist, but the closest recent one reports false positive rates of 17.5% to 39.6% depending on the attack [3]. A detector that cries wolf that often cannot be used.
-- Physics-based checks on real vehicles report low error rates in their own tests (missed attacks below 5% at default thresholds in [7]; false positive rate below 0.5% in [8]), but they are built from engineering models rather than learned from signal data [7][8].
-- Mixing physics with learning is **not new**: it has been done for in-car signals [14], electric-vehicle powertrains [15] and vehicle platoons [13][16]. The closest study [13] trains the same LSTM with and without a physics loss and reports that physics raised overall F1 from 93.86% to 95.74%. That result comes from simulated platoon data with a hardware brake rig, not from a car's internal network.
-- What we did not find is the same with-and-without-physics test on a **public recording of a real car's CAN bus**, with the alarm threshold fixed on normal driving only.
+- Detectors that look only at message timing or ID order cannot see an attack that keeps timing normal and changes only values [1, p.16][4][3]. Value-based detection is needed, though not sufficient for every attack type: [1]'s value-based detector is weak on suspension (average F1 0.408, p.9).
+- Explicit physics helps detection in several domains: physics raised F1 from 93.86% to 95.74% on simulated platoons [13]; a physics-loss autoencoder reached F1 94.00 vs 37.66 without it on a power grid [N5]; physics features raised USAD's PA-F1 from 0.6687 to 0.7343 in industrial control [N4].
+- But each study puts the physics in a different place, and the two that mix placements cannot separate their effects ([13] uses physics in both loss and score; so does [N5]). The closest design, in water systems [N11], puts physics in inputs, loss, score and fusion at once; its ablations (removing the physics input, varying the loss weight) change F1 by no more than its seed spread, and it argues that a training-time penalty cannot act on tampered inputs at test time.
+- On real-car CAN data, learned detectors use relations they learn from data, not explicit equations ([3] on the HCRL Hyundai log; [N13] on X-CANIDS). Learned detectors also degrade when test conditions differ from training ([1, p.11]; [8, §7.3.2]).
+- So a designer who wants to add physics to a CAN detector has no evidence on where to put it.
 
 ## 4. Problem statement
 
-> Given decoded CAN signals from a real car, detect value-tampering attacks on those signals with as few false alarms as possible, and determine whether explicit physical relations between signals improve detection compared with a detector that only learns from normal data.
+> On decoded CAN signals from a real car, detect value-tampering attacks at a false-alarm budget fixed on normal driving, and determine whether adding explicit physical relations to a learned detector improves detection, and which placement of the physics (inputs, training penalty, fused score) works best.
 
 ## 5. Related work
 
-| # | Work | What it does | What it leaves open for us |
+Grouped by what each line of work gives us. Read levels are in section 13.
+
+| ID | Work | What it does | What it leaves open for us |
 |---|---|---|---|
-| [1] | X-CANIDS (IEEE TVT 2024) | Decodes signals with a DBC file, trains an autoencoder (BiLSTM, a network type for sequences) on 107 signals from attack-free driving, flags high reconstruction error. In the result rows we read, precision and recall are above 0.99 for fabrication and masquerade. | Uses no physical relations. Authors state two limits: one vehicle only, and weak on suspension attacks. Its built-in attacks look easy to detect, so they may not separate good detectors from bad ones. |
-| [3] | Digital-twin IDS (arXiv, Aug 2026, preprint) | LSTM learns relationships among 17 decoded engine and transmission signals; alarm on prediction error. Detection 44.7% to 94.6% by attack type. | Learns relationships from data only; no explicit physics. False positives 17.5% to 39.6%. Powertrain signals only; no wheel, steering or motion signals. |
-| [4] | CANShield (2022) | Autoencoders built from convolutional layers (CNN) on signal data from SynCAN and ROAD (3 h training, 30 min test). | No physical relations. ROAD signals have no public names, so physics cannot be written for them. |
-| [5] | Ganesan et al. (SAE 2017) | Pairwise correlation between vehicle sensors to detect anomalies. | Statistical correlation, not physical equations. |
-| [6] | ORNL benchmark of unsupervised masquerade detectors on ROAD (2024) | Compares four correlation-based detectors. No single method is best for every attack; the benchmarked detectors do not detect every attack type. | Correlation only; no named physical signals. |
-| [7] | SAID (USENIX Security 2022) | Checks injected messages against three vehicle dynamics models (roll, steering/yaw, accelerating/braking) on real vehicles. Reports false negatives below 5% at default thresholds. | Rule and threshold based. Authors name machine learning as future work. No comparison with a learned detector. |
-| [8] | CADD (RAID 2024) | Checks that driver controls match the resulting acceleration, estimating road slope, tyre slip and mass. Reports recall above 96% and false positive rate below 0.5% on more than 87,000 test cases. | Acceleration only. Needs engine torque, pedal, gear and slope information. Does compare against a learned detector: an LSTM-based baseline (PID-Piper), reimplemented by the authors and tested only in CarSim with varied road slope and friction. At a false-positive rate near CADD's (about 4%) it caught under 30.7% of attacks (PDF p. 12, Fig. 11), and still had a 66.95% false-positive rate with extra slope training data (PDF p. 19, Table 11). No physics-informed learner in that comparison, and none on recorded data. |
-| [9] | ATHENA (2025 preprint) | Mines rules from message bits on ROAD. | Not motion equations. |
-| [10] | "Conservative PINN" with encryption (2026 journal) | Claims a PINN for CAN and reports RPM spoofing accuracy. | Shows the phrase "PINN for CAN" is already used. Not read beyond a summary. |
-| [13] | Philip et al., physics-informed LSTM for platoon attack detection (2026) | **Closest prior work.** CNN, LSTM and physics-informed LSTM (PI-LSTM) trained on normal data only, same sequences, attacks and threshold rule for all. Physics loss from spacing, velocity and force-balance residuals; a learnable offset absorbs road grade. Overall AUROC 98.33%, F1 95.74% (LSTM without physics: 97.29%, 93.86%). | Platoon (vehicle-to-vehicle) states, not in-car CAN signals. Data from a truck simulator plus a brake hardware rig, not a recorded drive. Threshold chosen as the F1-optimal point on validation data that contains attacks. No physics-only baseline, no attacker who keeps physics consistent. |
-| [14] | Wasicek et al., context-aware intrusion detection (CAID) | Adds a physical model to a car IDS; an unsupervised neural network flags chip-tuning manipulation of engine behaviour. | Shows "physics + learned detector for in-car signals" already exists. Not read beyond a summary and the authors' slides; year, venue and data to confirm. |
-| [15] | Guo, Ye, Yang, "Cyberattack detection for electric vehicles using physics-guided machine learning," IEEE TTE 7(3), 2021 | Physics-guided classifier for EV cyberattacks, tested on a hardware-in-the-loop rig. | Supervised, EV powertrain, lab rig. Abstract and listing only. |
-| [16] | Vyas, Padisala, Dey, PINN for attack detection in platoons, ACC 2023 | PINN with physics-guided parameter learning on platoon perception channels. | As described in [13]: several PINNs trained online. Not read directly. |
-| [17] | Zhao et al., "Application-layer anomaly detection leveraging time-series physical semantics in CAN-FD vehicle networks," Electronics 13(2), 2024 | LSTM with self-attention predicts decoded CAN-FD signal values. | "Physical semantics" means the signals' meaning, not physical equations. Private data. Search summary only. |
+| [1] | X-CANIDS (IEEE TVT 2024) | BiLSTM autoencoder on 107 decoded signals of a 2017 Hyundai Sonata; threshold = 99.3rd percentile on attack-free validation dump5; F1 ≥ 0.99 for fabrication and masquerade on most streams. Published the dataset we use | No physics. Found a fully connected autoencoder worse than BiLSTM (p.7). Its train/validation/test split (dump1–4 / dump5 / dump6) is the one we adopt |
+| N1 | CANival (Veh. Commun. 2024) | Timing + signal analyzers on X-CANIDS: TPR 0.960, TNR 0.997 | No physics; numeric anchor on our dataset. Abstract and code only |
+| [4] | CANShield (IEEE IoT-J 2023) | Ensemble of CNN autoencoders on signals; thresholds capped at 0.1–1% FPR | No analytical model ("we use a data-driven approach", §IV-C). Backbone family we adopt |
+| [3] | Digital twin IDS (arXiv 2026, preprint) | LSTM learns relations among 17 powertrain signals of the public HCRL Car-Hacking Hyundai log; 3σ threshold; FPR 17.5–39.6% | Learned, not explicit, relations; no physics-only or data-only comparison |
+| N13 | Seyedin & Becker (IEEE ETFA 2026) | Temporal graph network on X-CANIDS with a learned graph-smoothness loss | Closest learner on our dataset; learned prior, not physics. Abstract only |
+| [7] | SAID (USENIX Sec 2022) | Rejects injected commands whose predicted roll, yaw or acceleration crosses safety limits | Physics only; misses gradual injections below its limits (§3.2) |
+| [8] | CADD (RAID 2024) | Physics-structured longitudinal models with fitted coefficients; recall > 96%, FPR < 0.5%; LSTM baseline < 30.7% TPR at ~4% FPR under changing roads | No physics-informed learner; partial consistent attacker in App. C.4; cannot detect full-scale manipulation (§8.2) |
+| N2 | Ben Othmane et al. (IEEE TDSC 2020) | Speed–RPM correlation vs k-means and HMM on a real moving van | Crude R5; no learned physics |
+| [14] | CAID (escar USA 2017, venue unconfirmed) | Proposes physical reference models; implements an autoencoder on a chip-tuned car | Physics proposed, not implemented |
+| N3 | van Wyk et al. (IEEE T-ITS 2020) | CNN, Kalman filter and CNN + Kalman hybrid on real Safety Pilot data with injected anomalies; hybrid best | Three signals, supervised CNN, F1-tuned thresholds |
+| [13] | Philip et al. (IEEE ISI 2026) | **Closest in vehicles.** LSTM vs PI-LSTM on simulated platoons; physics in loss and score | Simulated data; F1-optimal threshold with attack labels; placements mixed |
+| [16] | Vyas et al. (ACC 2023) | PINN for platoon attack detection (simulation) | Abstract only |
+| [15] | Guo, Ye, Yang (IEEE TTE 2021) | Physics-guided features for EV attack detection (HIL) | Abstract only |
+| N11 | PIWAD (IEEE IoT-J 2026) | **Closest design.** Water systems: physics-only, autoencoder, autoencoder + physics features and fusion, 10 seeds; physics-only F1 0.912 vs fusion 0.928 (BATADAL) | Not vehicles; thresholds and fusion weights tuned with labels; no loss-only arm |
+| N4 | Chahine & Noura (Future Internet 2026) | Same detector (USAD) with physics features vs raw | ICS; single run |
+| N5 | Zideh & Solanki (SEGAN 2025) | Convolutional autoencoder with vs without a physics loss | Power grid; physics also in the score |
+| N6 | ROAD (PLOS ONE 2024) | Dataset guide; public attacks "too easily detectable" | Its four-wheel-speed attack is inconsistent, not consistent |
+| N7 | Erba et al. (ACSAC 2020) | Constrained concealment attack on autoencoder detectors in ICS: recall 0.68 → 0.12 editing 4 of 82 sensors | Not vehicles |
+| N12 | Mairaj ud din & Ahmed (arXiv 2026, preprint) | Data-driven stealthy attacker evades five learned CAN IDSs at a matched 1% false-alarm rate (simulation) | Single channel; simulated; detectors data-only |
+| N8 | Urbina et al. (ACM CCS 2016) | Evaluate physics detectors against stealthy attackers at a fixed false-alarm bound | ICS |
+| N14 | Pasqualetti et al. (IEEE TAC 2013) | An attack is undetectable iff its output matches some normal operating condition | Linear-system theory; our grounding for RQ4 |
 
-## 6. The gap (candidate, revised 2026-11-22)
+## 6. The gap (revised 2026-11-30)
 
-**What is already done, so we must not claim it:**
+**What is already done, so we must not claim it** (full texts read):
 
-- Physics-based intrusion detection for cars exists [7][8].
-- Physics combined with a learned detector exists for in-car signals [14], EV powertrains [15] and platoons [13][16].
-- A controlled "same network, with and without physics" comparison exists [13], but on simulated platoon data.
+- Physics-based detection for cars [7][8] and physics combined with learning for vehicles [13][15][16], cars [N3] and other plants [N4][N5][N11].
+- A physics-only detector compared with learned detectors in one study: [8] (cars), [N3] (cars), [N11] (water).
+- Thresholds fixed on attack-free data at a set budget: [1] (99.3rd percentile on dump5), CANival, and timing-based CAN detectors; Urbina [N8] in ICS.
+- Attackers who keep correlations or physics consistent: [N7] (ICS), [N12] (simulated vehicle, data-only CAN IDSs), [8] App. C.4 (partial).
 
-**What we did not find** (17 sources, about 12 targeted web searches on 2026-11-22; not a systematic review):
+**What we did not find** (22 papers in full text, 10 by abstract; bounded, not a systematic review of every database):
 
-- That comparison on a **public, real-car, decoded CAN dataset**. Searches for physics-informed work on X-CANIDS [1] returned nothing.
-- A comparison that includes a **physics-only detector** as well, so the network's own value is tested (RQ3). The nearest is [8], which pits a physics detector against a plain LSTM detector, but only in simulation and with no physics-informed learner.
-- An alarm threshold fixed on **normal driving only**, before any attack is seen. [13] picks its threshold using validation data that contains attacks, which real deployments cannot do.
-- A test against an attacker who **keeps the physics consistent** (RQ4).
+1. **Placement (main gap).** No comparison of physics as inputs vs as a training penalty vs as a fused score, each alone, inside one detector family. Placements exist only separately, or mixed so their effects cannot be split ([13], [N5], [N11]); [N11] ablates the input and the loss weight but never tests one placement alone.
+2. **Explicit vehicle equations on public real-car CAN.** No learned detector with hand-written vehicle relations on X-CANIDS or another public real-car decoded dataset. Real-car learners use learned relations ([3], [N13]).
+3. **Consistent attacker on recorded CAN data.** No attacker that edits a whole relation group in recorded CAN data, tested against physics-only, data-only and physics-informed detectors.
 
-**So the project is:** a test of whether a reported benefit of physics-informed learning [13] carries over from simulated platoon data to a real car's internal network, under stricter evaluation rules. If physics does not help here, that is still a finding. If a paper that already does this turns up, the project becomes a replication on different data, which is still a valid course project.
+**So the project is** a controlled comparison of where physics should go in an autoencoder CAN detector, on public real-car data, at one false-alarm budget fixed on normal driving, with a consistent attacker. The physics-only baseline and the normal-data threshold are part of the method, not the contribution.
 
 ## 7. Research questions
 
-- **RQ1.** At the same false-alarm budget, does a learned detector with physics detect more signal-tampering attacks than the same detector without physics?
-- **RQ2.** Does it matter how physics is added: as extra inputs, or as a training penalty?
-- **RQ3.** Is the neural network needed at all, or do the physics checks alone do as well?
-- **RQ4.** Which attacks stay invisible to physics, and why?
+- **RQ1 (with vs without).** At the same false-alarm budget, does any physics placement (D3, D4, D5) detect more signal-tampering attacks than the data-only detector D2?
+- **RQ2 (placement).** Which placement gains most: physics as inputs (D3), as a training penalty (D4) or as a fused score (D5), and on which attacks?
+- **RQ3 (physics only).** Does the physics-only detector D1 do as well as the best of D2 to D5?
+- **RQ4 (limits).** Which attacks evade every physics-using detector, and why? Tested with full-group and partial-group consistent attacks.
 
-We do not predict the answers. "Physics did not help" is an acceptable outcome and will be reported as such.
+**Expectations from the literature** (written down now so the paper can report whether they held; "no gain" is an acceptable outcome):
+
+- D1 is strong on single-signal edits of related signals ([N11]: physics-only nearly matched fusion; [8]).
+- D4 adds little, because a training penalty does not act on tampered inputs at test time ([N11]'s argument).
+- A full-group attack evades D1, D3 and D5 by construction [N14]; a partial-group attack does not [N7].
 
 ## 8. Scope
 
 **In scope**
 
-- One public dataset from one real car [1].
-- Signal-level tampering attacks (values changed, timing unchanged).
-- Four small detectors compared on identical inputs.
-- Offline analysis in Python on a normal laptop or free cloud notebook.
+- One public dataset from one real car [1]; decoded signals only.
+- Signal-level tampering (values changed, timing unchanged).
+- Five small detectors compared on identical inputs, seeds and false-alarm budget.
+- Offline analysis in Python on a normal laptop (CPU only).
 
 **Out of scope**
 
-- Hardware, simulators, real-vehicle tests.
-- Timing-based attacks as a research target (fuzzing, suspension). They are run once as a side check only.
-- Classic equation-solving PINNs, new neural architectures, real-time deployment.
-- Vehicle-to-vehicle (platoon) security.
-- Any claim about other car models.
+- Hardware, simulators, real-vehicle tests, real-time deployment.
+- Timing-based attacks as a research target (run once as a side check only).
+- Strict equation-solving PINNs, new neural architectures, recurrent backbones (extension only).
+- Platoon or vehicle-to-vehicle security; other car models.
+- Testing whether physics helps more under distribution shift (we have one car and cannot vary conditions in a controlled way).
 
 ## 9. Data
 
-**X-CANIDS dataset** [1], IEEE DataPort, free account required.
+**X-CANIDS dataset** [1], IEEE DataPort (doi 10.21227/epsj-y384), free account required. **Checked by us (16 Nov 2026):**
 
-- Real Hyundai LF Sonata 2017, recorded through the diagnostic port.
-- Six driving recordings and one idling recording, attack-free.
-- Attacks were simulated into recording 6 during seconds 480 to 1440. They were not executed on the moving car.
-- Signal version: 1.11 GB, 688 signal columns plus a label column, decoded with the public file `hyundai_2015_ccan.dbc` [2].
-- The paper's message table shows this car transmits the messages we need, with changing content: `WHL_SPD11` (wheel speeds, every 20 ms), `ESP12` (accelerations and turning rate, every 10 ms), `SAS11` (steering angle, 10 ms), `CLU11` (displayed speed, 20 ms), `EMS11` (engine speed, 10 ms), `TCU12` (gear, 10 ms) [1].
+- Hyundai LF Sonata 2017; 7 recordings, 688 decoded signals each, exact 5 ms grid, no gaps in the signals we need.
+- dump1 to dump6 are driving (about 171 min in total); dump7 is idling.
+- Built-in attacks exist only for dump6 (seconds 480 to 1440). On the wheel-speed message, masquerade and fabrication flip values between 0 and 511.97 km/h, so they are trivially detectable; [1] reports F1 ≥ 0.99 for those types on most streams (Table V). Our main test uses our own edits.
+- **Split (adopted 2026-11-30, the same as [1] and CANival):** train dump1 to dump4, validation dump5, test dump6. dump7 is an extra false-alarm check.
 
-Physical relations we plan to use (signal names from [2]):
+**Physical relations** (signal names from [2]; kept or dropped on validation data only):
 
-| ID | Relation in words | Signals |
-|---|---|---|
-| R1 | The four wheel speeds agree with the vehicle speed | `WHL_SPD_FL/FR/RL/RR`, `CF_Clu_Vanz`, `VS`, `VS_TCU` |
-| R2 | Rate of change of speed matches measured forward acceleration | wheel speeds, `LONG_ACCEL` |
-| R3 | Turning rate matches the left/right rear wheel speed difference | `YAW_RATE`, `WHL_SPD_RL`, `WHL_SPD_RR` |
-| R4 | Sideways acceleration = speed × turning rate | `LAT_ACCEL`, speed, `YAW_RATE` |
-| R5 | Engine speed ÷ road speed is constant within a gear | `N`, speed, `CF_Tcu_TarGr` (target gear 1 to 7) |
+| ID | Relation | Signals | First look (not a result) |
+|---|---|---|---|
+| R1 | Four wheel speeds agree with vehicle speed from three other units | `WHL_SPD_FL/FR/RL/RR`, `CF_Clu_Vanz`, `VS`, `VS_TCU` | r ≥ 0.999 |
+| R2 | Rate of change of speed matches forward acceleration | wheel speeds, `LONG_ACCEL` (slope correction `SLOPE_TCU` optional) | r 0.90–0.92 |
+| R3 | Turning rate matches the rear-wheel speed difference | `YAW_RATE`, `WHL_SPD_RL`, `WHL_SPD_RR` | r 0.75–0.91 |
+| R4 | Sideways acceleration = speed × turning rate | `LAT_ACCEL`, speed, `YAW_RATE` | r 0.77–0.87 |
+| R5 | Engine speed ÷ road speed is constant within a gear | `N`, speed, `CF_Tcu_TarGr` | narrow in gears 3–7 |
+| R6 | Steering angle vs turning rate (single-track model) | `SAS_Angle`, speed, `YAW_RATE` | **extension only** |
 
-**Still unverified:** we have not opened the files. Column names, sampling rate, recording lengths, and whether each relation actually holds on this car are checked in steps 2 to 5 of the implementation guide before anything else is built.
+None of the papers we read uses R3 in an attack detector (gap analysis §3.2, G6).
 
-## 10. Method: how it works
+**Gate:** keep a relation if validation R² ≥ 0.8 after masks and its residual shows no unexplained drift. If none is kept, stop and talk to the instructor.
+
+## 10. Method
 
 ```
-decoded signals ──► align to one time grid ──► split by whole recording
-                                                      │
-                        ┌─────────────────────────────┼──────────────────────────┐
-                        ▼                             ▼                          ▼
-              fit physics constants          train detectors             inject test attacks
-              on normal training data        on normal training data     into unseen normal recordings
-                        └─────────────┬───────────────┘                          │
-                                      ▼                                          ▼
-                         set alarm threshold on a separate            score, count detections
-                         normal recording (fixed after this)          and false alarms
+decoded signals ─► split by recording (train 1–4, validation 5, test 6)
+                          │
+       ┌──────────────────┼────────────────────────┐
+       ▼                  ▼                        ▼
+ fit relations      train detectors          inject attacks into
+ (train), gate      on train, 5 seeds        normal dump6 (fixed seed)
+ (validation)             │                        │
+       └────────┬─────────┘                        │
+                ▼                                  ▼
+   freeze one threshold per detector     score, count detections and
+   (99.9th pct on normal dump5)          false alarms; compare paired
 ```
 
-Four detectors, same signals, same windows:
+Five detectors, same signals, same 1 s windows:
 
-| | Detector | Purpose |
+| | Detector | Physics placement | Answers |
+|---|---|---|---|
+| D1 | Physics only: largest MAD-scaled residual of the kept relations, averaged over 1 s | Physics is the detector | RQ3 |
+| D2 | Data only: small 1D convolutional autoencoder, alarm on reconstruction error | None | Baseline |
+| D3 | D2 with the scaled residuals added as input channels | Inputs | RQ1, RQ2 |
+| D4 | D2 with λ × physics penalty in the training loss, computed on the reconstructed signals; scored by reconstruction error only | Training penalty | RQ1, RQ2 |
+| D5 | Late fusion: max(D1 score ÷ D1 threshold, D2 score ÷ D2 threshold), with its own threshold | Fused score | RQ1, RQ2 |
+
+**Attacks** (edits to normal dump6; timing untouched):
+
+| Attack | Edit | Precedent |
 |---|---|---|
-| D1 | **Physics only.** Compute how far each relation R1 to R5 is violated; alarm when the violation is abnormally large. No neural network. | Answers RQ3. |
-| D2 | **Data only.** A small autoencoder learns to reconstruct normal signal windows; alarm on large reconstruction error. Same family as [1][4]. | The baseline. |
-| D3 | **Data + physics inputs.** D2 with the violations from D1 added as extra input channels. | RQ1, RQ2. |
-| D4 | **Physics in training.** D2 with an extra training penalty when its reconstruction breaks R1 to R5. This is the "physics-informed neural network" in the loose sense. | RQ1, RQ2. |
+| Offset | Add a constant Δ | Bias [13]; CADD offsets [8] |
+| Drift | Add an offset growing from 0 to Δ | Ramp [13]; continuous [3][4] |
+| Freeze | Hold the value at attack start | Freeze [13]; plateau [3][4] |
+| Replay | Copy the target's own earlier values | [1]; EVAD; [N7] |
+| Whole message | Same edit on all four wheel speeds (`WHL_SPD11`) | ROAD's correlated-signal attack [N6] (inconsistent edit) |
+| Full group | Edit every signal in the kept relations so they still hold (speeds, `N`, `LONG_ACCEL`, `YAW_RATE` × f; `LAT_ACCEL` × f²) | [N7]; [N14] theory |
+| Partial group | Full group with `VS_TCU` left untouched | [N7] §5.5; [8] App. C.4 |
 
-**Attacks used for testing.** We edit signal values in unseen normal recordings: freeze a value, drift it slowly, add an offset, replay an earlier segment. Freeze and drift are also used in [3]; replay is one of the dataset's own categories [1]. We also include one attack that changes a whole group of related signals consistently, which physics is expected to miss, to show the limit honestly. All of these are labelled synthetic.
-
-How our attacks line up with the closest prior work [13], so results can be compared in words (not in numbers, because the data differ): offset = their *bias*, drift = their *ramp*, freeze = *freeze*, replay = *replay*, consistent group = a *scaling* attack applied to every related signal at once. We do not use their sinusoidal, FDI or composite attacks (our choice, to keep the core small).
+Sizes: Δ = 3, 10 and 30 × the target's short-term noise (training data). Full and partial group: f ∈ {1.02, 1.05, 1.10}. Targets: `WHL_SPD_FL`, `CF_Clu_Vanz`, `LONG_ACCEL`, `YAW_RATE`, `N`, and the control signal `TEMP_ENG` (no physics partner).
 
 ## 11. Evaluation
 
-- **Split by whole recording.** Training, threshold-setting and test recordings never share a drive. Recording 6 and everything derived from it are test only.
-- **Thresholds fixed before testing**, using a separate normal recording.
-- **Reported numbers:** detection rate per attack type and size at the fixed threshold; false alarms per hour of normal driving; threshold-free ranking score (AUROC); time from attack start to first alarm; mean and spread over several training runs.
-- **Breakdowns:** by target signal, by attack size, and by which relation fired.
-- **Side check:** all four detectors on the dataset's built-in attacks, reported separately.
+- **Split by whole recording** (train 1–4, validation 5, test 6). dump6 and everything derived from it are test only.
+- **One false-alarm budget for all detectors:** threshold = 99.9th percentile of scores on normal dump5, frozen before any test scoring. This follows [1]'s practice; it is method, not a contribution.
+- **Alarm event:** rows above threshold, merged across gaps under 1 s. An alarm that overlaps an attack (or ends within 2 s of it) is a hit.
+- **Reported:** detection rate by attack, size and target; false alarms per hour on normal dump6 and on idle dump7 (realised rates side by side, since equal budgets on validation may differ on test); AUROC; time to first alarm; spread over 5 seeds.
+- **A gain is real** only if the paired bootstrap 95% CI over attack instances excludes zero and the mean gain exceeds the standard deviation across seeds.
+- **Side check:** the dataset's own attacks on dump6, scored on the 480–1440 s window, reported separately.
 
 ## 12. Risks and how we handle them
 
 | Risk | Evidence | Handling |
 |---|---|---|
-| The dataset's built-in attacks are too easy to separate the detectors | [1] reports above 0.99 on them | Main test uses our own edits at several sizes, down to small ones. |
-| Only one recording contains attacks | [1] | Inject our edits into every unseen normal recording. |
-| Signals arrive at different rates (10 ms and 20 ms) | Message table in [1] | Resample onto one time grid before anything else. |
-| A relation does not hold on this car (slopes, wheel slip, gear changes, standstill) | [8] has to estimate slope, slip and mass | Test every relation on normal data first. Drop relations that fail. Ignore periods below a minimum speed. |
-| The decoding file is community-made, not from the manufacturer | [2]; [3] had to mix two DBC files | Confirm each signal's meaning and unit from the data itself. |
-| High false alarms | 17.5% to 39.6% in [3] | Fix the false-alarm budget first; report alarms per hour, not only accuracy. |
-| Physics adds nothing | Possible | Report it. RQ3 and RQ4 still give results. |
-| Someone already did this | [7][8] use physics; [13] already compares with and without physics, on platoons | Do not claim "first physics IDS". Cite [13] as the study we test on real CAN data; cite [7][8][14] as physics detectors. Stage 2 review re-checks for a CAN-dataset version. |
-| Edited recordings are not real attacks | Same limit as [1][3] | State it. The car does not react to our edits. No safety claims. |
-| One car only | [1] states this limit itself | No claim about other vehicles. |
+| A relation fails on this car (slopes, slip, gear changes, standstill) | [8] estimates slope, slip and mass | Masks; gate on validation; drop failures; R1 alone still allows the study |
+| The data-only baseline is weak, inflating the physics gain | [1] found a fully connected autoencoder worse (p.7) | Use a 1D convolutional autoencoder; report D2's own results in full |
+| Physics adds nothing, or only within noise | [N11] saw input-ablation changes within seed spread | Report it; RQ2–RQ4 still give results |
+| Attack sizes too large or too small to separate detectors | Pilot: 2 km/h offsets on one wheel caught 30/30 | Sizes in units of short-term noise, three levels, fixed before testing |
+| Edited recordings are not real attacks | Same limit as [1][3] | State it; the car does not react; no safety claims |
+| False-alarm rates differ between validation and test | Distribution shift ([1] p.11) | Report realised false alarms per hour per detector; never move thresholds |
+| One car, community DBC | [1] states this limit | No claim about other vehicles |
+| An unread paper already did the placement comparison on CAN | Gao et al. (KBS 2025) and [N13] not read in full | Read both before Stage 4; if so, reposition as a replication |
 
 ## 13. Sources and how far each was read
 
-> **Updated 2026-11-23 after the systematic screen** (136 abstracts; see `reports/CAN IDS systematic literature review.md` and `decisions.md`). The current register is [research/literature_tracker.md](research/literature_tracker.md). Changes to the table below: **[9] and [10] dropped**; **[12] replaced by N10** (Checkoway et al., USENIX Security 2011); **[5], [6], [17] moved to a reserve list**; venues confirmed for [13] (IEEE ISI 2026, doi:10.1109/ISI69914.2026.11685836), [4] (IEEE IoT-J 10(24), 2023) and [6] (JISA 98:104392, 2026). New core papers N1–N10 are listed after this table. The table is kept for the read-level history.
+Read levels: **FULL** = whole text read (gap analysis, 2026-11-30, or earlier); **ABS** = abstract only. IDs [1]–[17] are the original numbers (retired: [9], [10], [12]); N-numbers were added by the systematic screen (2026-11-23) and the gap analysis (2026-11-30). DOIs and citation counts: [research/literature_tracker.md](research/literature_tracker.md).
 
-| # | Source | Read level |
+| ID | Source | Read level |
 |---|---|---|
-| [1] | Jeong, Lee, Lee, Kim. "X-CANIDS: Signal-Aware Explainable Intrusion Detection System for Controller Area Network-Based In-Vehicle Network." IEEE TVT 73(3), 2024. [Paper](https://doi.org/10.1109/TVT.2023.3327275) · [arXiv:2303.12278](https://arxiv.org/abs/2303.12278) · [Dataset](https://ieee-dataport.org/open-access/x-canids-dataset-vehicle-signal-dataset) | Dataset page read in full. arXiv version searched by keyword across the full text. Dataset files not opened. |
-| [2] | [hyundai_2015_ccan.dbc](https://github.com/commaai/opendbc/blob/master/opendbc/dbc/hyundai_2015_ccan.dbc), commaai/opendbc | File downloaded; message and signal definitions checked. |
-| [3] | Rahman, Salek, Chowdhury. "Digital Twin-Based Intrusion Detection for Vehicle Powertrain CAN Bus Systems." [arXiv:2608.17093](https://arxiv.org/abs/2608.17093), 2026 | Abstract read; full PDF searched by keyword. Preprint, not peer reviewed. |
-| [4] | Shahriar et al. "CANShield." [arXiv:2205.01306](https://arxiv.org/abs/2205.01306) | Full text searched by keyword. |
-| [5] | Ganesan et al. "Exploiting Consistency Among Heterogeneous Sensors for Vehicle Anomaly Detection." SAE 2017. [PDF](https://kabru.eecs.umich.edu/rtclweb/assets/publications/2017/Ganesan-SAE-2017.pdf) | Search summary, and as described in [6]. Not read directly. |
-| [6] | "Evaluating lightweight unsupervised online IDS for masquerade attacks in CAN." [arXiv:2406.13778](https://arxiv.org/abs/2406.13778), 2024 | Full text searched by keyword. |
-| [7] | Xue et al. "SAID: State-aware Defense Against Injection Attacks on In-vehicle Network." USENIX Security 2022. [PDF](https://usenix.org/system/files/sec22summer_xue.pdf) | Full PDF searched by keyword. Title and authors confirmed from the PDF. |
-| [8] | Chen, Shin, Dadras. "Context-Aware Anomaly Detection Using Vehicle Dynamics" (the method is called CADD). RAID 2024. [PDF](https://rtcl.eecs.umich.edu/rtclweb/assets/publications/2024/raid24-chen.pdf) | Full PDF searched by keyword. Results, baseline comparison (§7) and Appendix C re-read on 2026-11-23 for `literature_review.md`. |
-| [9] | Wang et al. "ATHENA." [arXiv:2503.17067](https://arxiv.org/abs/2503.17067), 2025 | Search summary only. |
-| [10] | Homomorphic-encryption IDS with conservative PINN, Journal Européen des Systèmes Automatisés, 2026. [Listing](https://www.iieta.org/journals/jesa/paper/10.18280/jesa.590401) | Search summary only. |
-| [11] | Koscher et al. "Experimental security analysis of a modern automobile." IEEE S&P 2010 | Cited from memory in the slide notes; not re-read. |
-| [12] | Miller and Valasek. "Remote exploitation of an unaltered passenger vehicle." Black Hat USA 2015 | Cited from memory in the slide notes; not re-read. |
-| [13] | Philip, Rajadurai, Koonthalakadu Baby, Subramanian. "Physics-Informed Temporal Learning for Cyber Attack Detection in Vehicle Platoons." 2026. Local copy: `references/ISI_2026_Princy.pdf` | **Full PDF read (6 pages).** The PDF itself does not print the venue; "ISI 2026" comes from the file name only. Confirm before citing. |
-| [14] | Wasicek, Pesé, Weimerskirch, Burakova, Singh. "Context-aware Intrusion Detection in Automotive Control Systems." [Slides](https://www.slideshare.net/ArminWasicek/contextaware-automotive-intrusion-detection-using-reference-models) | Search summary and slide listing only. Year and venue not confirmed. |
-| [15] | Guo, Ye, Yang. "Cyberattack Detection for Electric Vehicles Using Physics-Guided Machine Learning." IEEE TTE 7(3):2010–2022. [Listing](https://www.aminer.cn/pub/600fe71fd4150a363c218ad8/cyberattack-detection-for-electric-vehicles-using-physics-guided-machine-learning) | Abstract via listing; bibliographic details from [13]'s reference list. |
-| [16] | Vyas, Padisala, Dey. "A physics-informed neural network approach towards cyber attack detection in vehicle platoons." ACC 2023, pp. 4537–4542 | Only as described in [13]. Not read. |
-| [17] | Zhao et al. "Application-Layer Anomaly Detection Leveraging Time-Series Physical Semantics in CAN-FD Vehicle Networks." Electronics 13(2):377, 2024. [Paper](https://mdpi.com/2079-9292/13/2/377) | Search summary only. |
+| [1] | Jeong, Lee, Lee, Kim. "X-CANIDS: Signal-Aware Explainable Intrusion Detection System for CAN-Based In-Vehicle Network." IEEE TVT 73(3):3230–3246, 2024. Dataset doi 10.21227/epsj-y384 | FULL (arXiv v3) |
+| [2] | commaai/opendbc, `hyundai_2015_ccan.dbc` | File checked |
+| [3] | Rahman, Salek, Chowdhury. "Digital Twin-Based Intrusion Detection for Vehicle Powertrain CAN Bus Systems." arXiv:2608.17093, 2026 (preprint) | FULL |
+| [4] | Shahriar et al. "CANShield." IEEE IoT-J 10(24):22111–22127, 2023 | FULL (arXiv v4) |
+| [7] | Xue et al. "SAID." USENIX Security 2022 | FULL |
+| [8] | Chen, Shin, Dadras. "Context-Aware Anomaly Detection Using Vehicle Dynamics" (CADD). RAID 2024 | FULL |
+| [11] | Koscher et al. "Experimental Security Analysis of a Modern Automobile." IEEE S&P 2010 | ABS |
+| [13] | Philip, Rajadurai, Devika K. B., Subramanian. "Physics-Informed Temporal Learning for Cyber Attack Detection in Vehicle Platoons." IEEE ISI 2026, pp. 144–149 | FULL |
+| [14] | Wasicek, Pesé, Weimerskirch, Burakova, Singh. "Context-aware Intrusion Detection in Automotive Control Systems." escar USA 2017 (venue from a secondary reference) | FULL (author PDF) |
+| [15] | Guo, Ye, Yang. "Cyberattack Detection for Electric Vehicles Using Physics-Guided Machine Learning." IEEE TTE 7(3), 2021 | ABS (paywalled) |
+| [16] | Vyas, Padisala, Dey. "A Physics-Informed Neural Network Approach Towards Cyber Attack Detection in Vehicle Platoons." ACC 2023 | ABS (paywalled) |
+| N1 | Kang et al. "CANival." Vehicular Communications 50:100845, 2024 | ABS + public code |
+| N2 | Ben Othmane et al. "On the Performance of Detecting Injection of Fabricated Messages into the CAN Bus." IEEE TDSC, 2020 | FULL (OSTI copy) |
+| N3 | van Wyk, Wang, Khojandi, Masoud. "Real-Time Sensor Anomaly Detection and Identification in Automated Vehicles." IEEE T-ITS 21(3), 2020 | FULL (same-title dissertation chapter; journal version not read) |
+| N4 | Chahine, Noura. "Features over Architecture: Physics-Informed Anomaly Detection in Industrial Control Systems." Future Internet 18(6):308, 2026 | FULL |
+| N5 | Zideh, Solanki. "Multivariate physics-informed convolutional autoencoder for anomaly detection in power distribution systems..." SEGAN 44:102022, 2025 | FULL (arXiv v1) |
+| N6 | Verma et al. "A comprehensive guide to CAN IDS data and introduction of the ROAD dataset." PLOS ONE 19(1), 2024 | FULL |
+| N7 | Erba et al. "Constrained Concealment Attacks against Reconstruction-based Anomaly Detectors in Industrial Control Systems." ACSAC 2020 | FULL (arXiv) |
+| N8 | Urbina et al. "Limiting the Impact of Stealthy Attacks on Industrial Control Systems." ACM CCS 2016 | FULL |
+| N9 | Rajapaksha et al. "AI-Based Intrusion Detection Systems for In-Vehicle Networks: A Survey." ACM Computing Surveys, 2023 | ABS (cite for framing only) |
+| N10 | Checkoway et al. "Comprehensive Experimental Analyses of Automotive Attack Surfaces." USENIX Security 2011 | ABS |
+| N11 | Hussain, Uddin, Mumtaz, Khan, Shorfuzzaman, Alanazi. PIWAD, physics-informed water anomaly detection. IEEE IoT-J, 2026, doi 10.1109/JIOT.2026.3745593 | FULL (author-accepted version) |
+| N12 | Mairaj ud din, Ahmed. "Model-Free Stealthy Attack on Vehicle Systems and Its Implications for ISO/SAE 21434 Risk Assessment." arXiv:2611.20293, 2026 (preprint) | FULL |
+| N13 | Seyedin, Becker. "Temporal Graph Neural Network-Based Anomaly Detection in in-Vehicle CAN-Bus Sensor Data." IEEE ETFA 2026 | ABS |
+| N14 | Pasqualetti, Dörfler, Bullo. "Attack Detection and Identification in Cyber-Physical Systems." IEEE TAC 58(11), 2013 | FULL (arXiv, Part I) |
 
-**New core sources added 2026-11-23** (abstract read during the screen; full details and DOIs in `research/literature_tracker.md`):
-
-| # | Source | Role |
-|---|---|---|
-| N1 | Kang et al., "CANival," Vehicular Communications 50:100845, 2024 | Only peer-reviewed signal-level detector with X-CANIDS numbers |
-| N2 | Ben Othmane et al., "On the Performance of Detecting Injection of Fabricated Messages into the CAN Bus," IEEE TDSC, 2020 | Physics relation (speed vs RPM) vs unsupervised ML on a real moving vehicle |
-| N3 | van Wyk, Wang, Khojandi, Masoud, "Real-Time Sensor Anomaly Detection and Identification in Automated Vehicles," IEEE T-ITS 21(3), 2020 | Physics-only vs learned vs hybrid in one study |
-| N4 | Chahine, Noura, "Features over Architecture: Physics-Informed Anomaly Detection in Industrial Control Systems," Future Internet 18(6):308, 2026 | Template for D3 (physics features vs raw, same detector) |
-| N5 | Zideh, Solanki, "Multivariate physics-informed convolutional autoencoder for anomaly detection in power distribution systems...," SEGAN 44:102022, 2025 | Template for D4 (physics term in an autoencoder loss) |
-| N6 | Verma et al., "A comprehensive guide to CAN IDS data and introduction of the ROAD dataset," PLOS ONE 19(1), 2024 | Dataset-realism critique |
-| N7 | Erba et al., "Constrained Concealment Attacks against Reconstruction-based Anomaly Detectors in ICS," ACSAC 2020 | Model for the consistent-group attack (RQ4) |
-| N8 | Urbina et al., "Limiting the Impact of Stealthy Attacks on Industrial Control Systems," ACM CCS 2016 | Evaluation at a fixed false-alarm bound |
-| N9 | Rajapaksha et al., "AI-Based Intrusion Detection Systems for In-Vehicle Networks: A Survey," ACM Computing Surveys, 2023 | Survey for the introduction |
-| N10 | Checkoway et al., "Comprehensive Experimental Analyses of Automotive Attack Surfaces," USENIX Security 2011 | Replaces [12] |
-
-"Searched by keyword" means the full text was fetched and the passages on data, method, results and limits were read. It is not a cover-to-cover reading. Before the Stage 2 review, read [1], [3], [7] and [8] completely and confirm every number quoted above.
+Reserve list (cite only if a sentence needs it) and removed sources: [research/literature_tracker.md](research/literature_tracker.md) §2–3.
 
 ## 14. What we may and may not claim
 
-**May claim:** a controlled comparison of four detectors on public real-car signals; where physics helped and where it did not, on this car; a reproducible attack-injection procedure.
+**May claim:** a controlled comparison, on a public real-car CAN dataset, of three placements of explicit vehicle physics (inputs, training penalty, fused score) in one autoencoder detector, against physics-only and data-only detectors at one false-alarm budget fixed on normal driving; where physics helped and where it did not, on this car; behaviour under a consistent attacker built on recorded data; a reproducible attack-injection procedure.
 
-**May not claim:** the first physics-informed CAN detector; that physics-based or physics-informed intrusion detection has not been done (it has [7][8][13]–[16]); the first with-and-without-physics comparison ([13] did one on platoons); a PINN in the strict sense; attacks carried out on a vehicle; results that hold for other cars; crash prevention; publication.
+**May not claim:** the first physics-informed CAN detector; the first physics-only baseline comparison ([8], [N3], [N11]); the first normal-data or fixed-budget threshold ([1], [N8]); the first consistent-attacker evaluation ([N7], [N12]); that physics helps mainly under distribution shift (untested); that learned detectors generally have high false-alarm rates; a PINN in the strict sense; attacks carried out on a vehicle; results for other cars; crash prevention; publication.
 
-## 15. Slide outline
+## 15. Stage plan
 
-*Historical: this is the outline of the Stage 1 slides, which were presented before the 2026-11-22 revision. Their gap slide used only [1], [3], [7], [8]. Any future slides must use section 6 as revised and cite [13].*
-
-| Slide | Pull from |
-|---|---|
-| Title, team, theme T4 (ML for threat detection) | top of file |
-| Motivation | section 3 |
-| Background: CAN, signals, attack types | section 2 |
-| Problem statement | section 4 |
-| Related work and gap | sections 5, 6 (use rows [1], [3], [7], [8]) |
-| Research questions | section 7 |
-| Data | section 9 |
-| Method and diagram | section 10 |
-| Evaluation plan | section 11 |
-| Risks and limits | sections 12, 14 |
-| Scope and what we will deliver | section 8; deliverables: code, results table, paper |
+| Stage (marks) | Deliverable | Source in this workspace |
+|---|---|---|
+| 1 Proposal (5) | Done, presented (historical record in `presentation/`) | — |
+| 2 Literature review and refined plan (6) | Structured review and locked question and method | `literature_review.md`, this file §6–11, `proposal/proposal_v3.md`, gap analysis |
+| 3 Implementation with preliminary results (9) | Core results: steps 1–11 and 13 of the guide | `implementation_guide.md` |
+| 4 Paper and viva (10) | Full paper | Guide step 14 |
 
 ## 16. Likely questions
 
-- **Is this a PINN?** No, not in the strict sense. A classic PINN solves a differential equation. We use known relations between signals inside a detector, which is physics-informed learning. Detector D4 puts physics in the training loss.
-- **Physics-informed detection has been done. What is new?** Agreed, it has [7][8][13]–[16]. The closest study [13] showed physics helps an LSTM on simulated platoon data. We test whether that holds on a public recording of a real car's CAN bus, with a physics-only baseline, a threshold fixed on normal driving only, and an attacker who keeps physics consistent. We say "candidate gap" until the literature review confirms nobody has done this on CAN data.
+- **Physics-informed detection has been done. What is new?** The placement comparison. Physics has been added as inputs, as a loss or as a score, in different papers and domains, but never compared inside one detector. We do that on public real-car CAN data at one false-alarm budget.
+- **Isn't the physics-only baseline new?** No. CADD [8], van Wyk [N3] and PIWAD [N11] already compare physics-only and learned detectors. We include D1 because RQ3 needs it.
+- **Is the normal-data threshold new?** No. X-CANIDS [1] itself sets its threshold on attack-free dump5. We use it so all five detectors are compared at one budget.
+- **Is this a PINN?** Not in the strict sense. D4 borrows the PINN idea of a physics penalty in the loss.
+- **Why an autoencoder and not a BiLSTM?** CPU budget. [1] found the fully connected version weakest, so we use a 1D convolutional one, the family of [4].
 - **Are the attacks real?** No. They are edits to recorded normal driving, as in [1] and [3]. The car does not react.
-- **Why not use the dataset's own attacks?** We do, as a side check. The dataset's authors already detect them at above 0.99, so they are unlikely to show a difference between detectors.
-- **What if physics does not help?** We report that, plus which attacks physics can never see.
-- **Can an attacker beat physics checks?** Yes, by changing all related signals consistently. We test exactly that case and report it.
-- **Cost?** None. Public data, free software, an ordinary computer.
+- **Can an attacker beat physics checks?** Yes, by editing every related signal consistently. Theory says so [N14]; we test it and report how large a consistent edit stays below each threshold.
+- **What if physics does not help?** We report it. PIWAD [N11] already suggests the gain over physics-only may be small, and its argument predicts D4 may add nothing.
+- **Cost?** None. Public data, free software, an ordinary laptop.

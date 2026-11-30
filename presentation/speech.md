@@ -1,5 +1,7 @@
 # Presentation speech (5 minutes, 3 members)
 
+> **Historical record (Stage 1, presented 2026-11-22).** Not updated. Its framing and design are superseded: the project now compares *where* physics enters a detector (five detectors D1–D5, including late fusion), and the physics-only baseline and normal-data threshold are method, not novelty. Current position: `../project_proposal.md`; reasons: `../research/gap_analysis/gap_analysis.md`.
+
 A formal script for the proposal presentation. It follows the standard structure for a research talk:
 - **Whole talk:** state the plan at the start, deliver it, and summarise at the end.
 - **Each slide:** open with one headline sentence, give the supporting points, and close with a hand-over to the next slide or speaker.

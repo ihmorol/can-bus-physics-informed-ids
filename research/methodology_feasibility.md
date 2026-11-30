@@ -1,6 +1,28 @@
 # Methodology feasibility review
 
-Reviewed 2026-11-23 against `proposal/figures/methodology_flowchart.json` (boxes 1 to 14), `implementation_guide.md` steps 1 to 14, `decisions.md`, `results/`, and the sources in [literature_tracker.md](literature_tracker.md). Nothing here is an experimental result. Estimates are labelled as estimates. Recommendations are proposals; per the README, adopt one only by logging it in `decisions.md`.
+Reviewed 2026-11-23 against the method as it stood then (four detectors, boxes 1 to 14 of the flowchart, `implementation_guide.md` steps 1 to 14). Nothing here is an experimental result. Estimates are labelled as estimates.
+
+## Status after the gap analysis (2026-11-30)
+
+The recommendations below were decided on 2026-11-30 and logged in `decisions.md`. The current method is in `implementation_guide.md`; this file is kept as the reasoning behind those decisions.
+
+| Recommendation (this file) | Decision | Where it now lives |
+|---|---|---|
+| Settle the gate rule before fitting | **Adopted:** keep if validation R² ≥ 0.8 after masks, no unexplained drift | Guide step 5 |
+| Attack sizes in short-term-noise units | **Adopted:** 3×, 10×, 30× short-term noise | Guide step 6 |
+| Full-group attack with the exact consistent signal set; partial group | **Adopted:** speeds, `N`, `LONG_ACCEL`, `YAW_RATE` × f; `LAT_ACCEL` × f²; partial group leaves `VS_TCU` untouched | Guide step 6 |
+| Paired bootstrap rule for "real gain" | **Adopted:** CI over attack instances excludes 0 and gain > seed SD; 5 seeds | Guide step 13 |
+| Late-fusion baseline (D5) | **Adopted** as D5, with a label-free rule and its own threshold | Guide step 9 |
+| Physics-weight ramp for D4 | **Adopted:** ramp over the first 20% of epochs; λ ∈ {0.1, 0.3, 1, 3} | Guide step 9 |
+| Subsample to 20 ms inside windows | **Adopted** | Guide step 8 |
+| Store attack specifications, regenerate copies | **Adopted** | Guide step 6 |
+| Threshold uncertainty by block bootstrap; realised false alarms side by side | **Adopted** | Guide steps 10–11 |
+| Choose the validation recording by a written rule | **Adopted:** dump5, the split [1] and CANival use | Guide step 4 |
+| R6 steering relation | **Extension only** (`SAS_Angle` dropped from core targets) | Guide "Core and extensions" |
+| Test-recording rotation | **Extension only** | Guide "Core and extensions" |
+| (New from the gap analysis) 1D convolutional backbone instead of fully connected | **Adopted** ([1] found the fully connected version weakest) | Guide step 8 |
+
+The rest of this file is the original review of 2026-11-23, unchanged, so the reasoning can be traced. Where it says "four detectors", "R² ≥ 0.9", "fully connected" or "proposed", read the table above for the current decision.
 
 ## Verdict
 

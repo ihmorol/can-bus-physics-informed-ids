@@ -1,5 +1,7 @@
 # Presentation speech: বাংলা-English mixed version (৫ মিনিট, ৩ জন member)
 
+> **Historical record (Stage 1, presented 2026-11-22).** Not updated. Its framing and design are superseded: the project now compares *where* physics enters a detector (five detectors D1–D5, including late fusion), and the physics-only baseline and normal-data threshold are method, not novelty. Current position: `../project_proposal.md`; reasons: `../research/gap_analysis/gap_analysis.md`.
+
 এটা [speech.md](speech.md)-এর Bangla-English mixed version, যেভাবে আমরা সাধারণত class presentation-এ কথা বলি। Practice করার জন্য, আর কোন slide-এ কী বলতে হবে সেটা বোঝার জন্য এটা use করো। Presentation পুরোপুরি English-এ হলে original `speech.md` follow করো।
 
 Structure সব slide-এ একই: শুরুতে একটা main point, তারপর supporting কথা, শেষে next speaker-কে hand over। পুরোটা মুখস্থ করার দরকার নেই, flow-টা মাথায় রাখো। মোট সময় প্রায় ৫ মিনিট।

@@ -111,3 +111,31 @@ On normal dump2, 0.041% of moving rows were above the threshold. Conclusion: the
 **Effect on the gap claim.** Two of the four candidate gap points already exist elsewhere: a physics-only baseline in the same study (N2, N3, [8]) and a threshold fixed on normal data at a fixed false-alarm rate (timing-only CAN detectors; N8). The claim becomes a combination claim: no screened study puts explicit physical relations into a learned detector on a public real-car decoded CAN dataset, compares inputs vs loss against both a physics-only and a data-only detector at one false-alarm budget fixed on normal data, and tests a physics-consistent attacker. Before Stage 2 calls it a gap, read Gao et al. (KBS 2025) and Luo et al. (IJAT 2025), whose abstracts could not be retrieved.
 
 **Not yet changed.** `literature_review.md` still covers only the 7 earlier full-text sources and needs a rewrite around the new core; `proposal/proposal_v2.md` section 3 should adopt the narrower gap wording.
+
+## 2026-11-30: Full-text gap analysis; research narrowed to "where should physics go"
+
+**Trigger.** Request to read the main papers in full, check every gap and claim, and narrow the project to what holds and is feasible. Full analysis: `research/gap_analysis/gap_analysis.md`; evidence notes with locators: `research/gap_analysis/extractions/`.
+
+**What was read.** 22 papers in full text (or a stated close substitute) and 10 by abstract only, plus a bounded fresh search (11 queries, about 113 titles). One AI reader per group; no second reader.
+
+**Claim verdicts.**
+- Falls: G2 (physics-only baseline in the same study exists: CADD, PIWAD, van Wyk, Ben Othmane); G3 as a gap (normal-data thresholds at a fixed budget exist: [1] uses the 99.3rd percentile on dump5; CANival, Xiang, CITA, Urbina); C2 as general motivation (high false-alarm rates are specific to [3]'s threshold rule).
+- Narrowed: G1 (to explicit hand-written equations on public real-car CAN; learned "physical" relations exist in [3] on HCRL data and in Seyedin & Becker on X-CANIDS); G4 (to whole relation groups on recorded CAN data; consistent attackers exist in ICS, simulation and CADD App. C.4); C6 ([13] is the closest in vehicles only; PIWAD, N4, N5 are controlled comparisons elsewhere); M1 ([1] found a fully connected autoencoder worse than BiLSTM).
+- Untested: C7 second half (that physics helps mainly under shift). Removed from all documents.
+- Stands: G5 (no inputs vs loss vs score comparison in one detector), G6 (R3 unused; minor), C1, C3 (for X-CANIDS), C4, C5, M2, M3.
+- [3] uses the public HCRL Car-Hacking log, not X-CANIDS (full text). [13]'s physics enters loss and score; N5 likewise.
+
+**Decisions (all made before any relation fitting, training or test scoring).**
+1. Main question becomes: does explicit physics help an autoencoder CAN detector at one false-alarm budget fixed on normal driving, and where should it enter (inputs, training penalty, fused score)? RQ2 is now the placement comparison D3 vs D4 vs D5.
+2. New detector D5: late fusion, score = max(D1 score / D1 threshold, D2 score / D2 threshold), with its own 99.9th-percentile threshold on dump5. Label-free.
+3. D4: physics only in the loss; scored by reconstruction error only. λ grid {0.1, 0.3, 1, 3} on MAD-scaled residuals; pick the largest λ whose dump5 reconstruction error is within 10% of D2's; ramp the physics weight in over the first 20% of epochs (as [13] ramps its weights).
+4. Backbone for D2 to D4: small 1D convolutional autoencoder (replaces fully connected), windows of 1 s subsampled to 20 ms.
+5. Split: train dump1 to dump4, validation dump5, test dump6 (the split used by [1] and CANival). dump7 (idle) is an extra false-alarm check.
+6. Gate: keep a relation if validation R² ≥ 0.8 after masks (speed ≥ 5 km/h, saturated yaw, gear changes) and its residual shows no unexplained drift. Replaces R² ≥ 0.9. Reason: first-look r of 0.75 to 0.92 for R2 to R4 suggests real relations that a 0.9 cut would drop; the gate's job is to drop relations that do not hold.
+7. Attack sizes: 3×, 10×, 30× the target's short-term noise (1.4826 × MAD of the signal minus its own 1 s moving average, on training data). Replaces multiples of the signal's overall spread, which would make every attack trivial.
+8. Attacks: offset, drift, freeze, replay on single targets; whole message (all four wheel speeds); full group (every signal in the kept relations edited consistently: speeds, `N`, `LONG_ACCEL`, `YAW_RATE` × f and `LAT_ACCEL` × f², f ∈ {1.02, 1.05, 1.10}); partial group (same, with `VS_TCU` left untouched).
+9. Targets: `WHL_SPD_FL`, `CF_Clu_Vanz`, `LONG_ACCEL`, `YAW_RATE`, `N`, control `TEMP_ENG`. `SAS_Angle` only if R6 is added (extension).
+10. "Real gain" rule: paired bootstrap 95% CI over attack instances excludes zero, and the mean gain exceeds the standard deviation across seeds. 5 seeds in the core.
+11. Alarm event: rows above threshold merged across gaps under 1 s; an alarm overlapping an attack's rows (or ending within 2 s after it) is a hit, not a false alarm.
+12. Extensions only: R6 (steering vs yaw), a CUSUM version of D1 (Urbina), rotating the test recording, recurrent backbones, sensitivity checks.
+13. Documents: all working documents rewritten to this scope. `proposal/proposal_v2.md` renamed to `proposal_v3.md` and rewritten. Stage 1 presentation files marked as a historical record.

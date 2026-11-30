@@ -1,5 +1,7 @@
 # Terms explained (everything on the slides, in plain words)
 
+> **Historical record (Stage 1, presented 2026-11-22).** Not updated. Its framing and design are superseded: the project now compares *where* physics enters a detector (five detectors D1–D5, including late fusion), and the physics-only baseline and normal-data threshold are method, not novelty. Current position: `../project_proposal.md`; reasons: `../research/gap_analysis/gap_analysis.md`.
+
 Short explanations of every technical word in the slides. For the full project glossary, see [../glossary.md](../glossary.md).
 
 ## The car and its network
