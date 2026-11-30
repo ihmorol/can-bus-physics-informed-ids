@@ -146,7 +146,7 @@ One short paragraph per term: what it is, and what you need to know for our work
 
 **PI-LSTM (physics-informed LSTM).** The detector in [13]: an LSTM (a network for sequences) trained to predict the next platoon states, with an extra training penalty when its predictions break vehicle physics, and physics residuals added to its alarm score. Our D4 uses the same kind of penalty on an autoencoder but keeps physics out of the score, so the two effects can be separated.
 
-**Gate (step 5).** A planned stop-and-decide point: if the physical relations do not hold on this car, we change plan before building anything else.
+**Gate (work package WP2).** A planned stop-and-decide point: if the physical relations do not hold on this car, we change plan before building anything else.
 
 ---
 

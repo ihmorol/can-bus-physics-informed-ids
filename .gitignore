@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 # Office lock files
 ~$*
+# downloaded papers (publishers' files; links and checksums are in references/README.md)
+references/pdf/

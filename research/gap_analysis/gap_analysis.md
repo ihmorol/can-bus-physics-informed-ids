@@ -137,7 +137,7 @@ Bounded to the papers read (section 2). Field-wide novelty is **unverified** unt
 
 **May not claim.** First physics-informed CAN detector; first physics-only baseline; first normal-data or fixed-budget threshold; that physics helps mainly under distribution shift; that learned detectors generally have high false-alarm rates; results for other cars; a PINN in the strict sense.
 
-**Feasibility.** CPU only (Ryzen 5 5625U, 8 GB RAM, no CUDA). Estimated a few hours of training in total (D2 to D4 × 5 seeds, plus the λ grid); D1 and D5 need no training. Details: `implementation_guide.md` step 1.
+**Feasibility.** CPU only (Ryzen 5 5625U, 8 GB RAM, no CUDA). Estimated a few hours of training in total (D2 to D4 × 5 seeds, plus the λ grid); D1 and D5 need no training. Details: `implementation_plan.md` §3.
 
 ## 7. Verification still needed
 
