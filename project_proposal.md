@@ -2,7 +2,7 @@
 
 **CSE 4531 Computer Security, UIU. Project understanding and proposal source. Revised 2026-11-30 after the full-text gap analysis.**
 
-Use this file to understand the project and to pull material for the proposal, the Stage 2 update and the paper. The step-by-step work is in [implementation_guide.md](implementation_guide.md). Terms are explained in [glossary.md](glossary.md). Why the scope changed: [research/gap_analysis/gap_analysis.md](research/gap_analysis/gap_analysis.md) and `decisions.md` (2026-11-30).
+Use this file to understand the project and to pull material for the proposal, the Stage 2 update and the paper. The step-by-step work, code design, tests and analysis plan are in [implementation_plan.md](implementation_plan.md). Terms are explained in [glossary.md](glossary.md). Why the scope changed: [research/gap_analysis/gap_analysis.md](research/gap_analysis/gap_analysis.md) and `decisions.md` (2026-11-30).
 
 Every statement about other people's work carries a source ID from section 13, and section 13 says how far each source was read. Nothing here is an experimental result of ours; no detector has been built yet.
 
@@ -248,8 +248,8 @@ Reserve list (cite only if a sentence needs it) and removed sources: [research/l
 |---|---|---|
 | 1 Proposal (5) | Done, presented 2026-11-22 (superseded; slides in Git history only) | — |
 | 2 Literature review and refined plan (6) | Structured review and locked question and method | `literature_review.md`, this file §6–11, `proposal/proposal_v3.md`, gap analysis |
-| 3 Implementation with preliminary results (9) | Core results: steps 1–11 and 13 of the guide | `implementation_guide.md` |
-| 4 Paper and viva (10) | Full paper | Guide step 14 |
+| 3 Implementation with preliminary results (9) | Core results: work packages WP0–WP7 and WP9 | `implementation_plan.md` §5–§8 |
+| 4 Paper and viva (10) | Full paper | `implementation_plan.md` WP11 and §10 |
 
 ## 16. Likely questions
 

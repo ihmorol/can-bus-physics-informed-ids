@@ -1,6 +1,6 @@
 # Literature tracker
 
-**Current register, updated 2026-11-30 after the full-text gap analysis.** How the papers were chosen: the systematic screen of 136 abstracts ([screening/literature_screening_record.md](screening/literature_screening_record.md), 2026-11-23). What they show: [gap_analysis/gap_analysis.md](gap_analysis/gap_analysis.md) and the evidence notes in [gap_analysis/extractions/](gap_analysis/extractions/). A machine-readable copy of the register is in [literature_tracker.csv](literature_tracker.csv).
+**Current register, updated 2026-11-30 after the full-text gap analysis.** How the papers were chosen: the systematic screen of 136 abstracts ([screening/literature_screening_record.md](screening/literature_screening_record.md), 2026-11-23). What they show: [gap_analysis/gap_analysis.md](gap_analysis/gap_analysis.md) and the evidence notes in [gap_analysis/extractions/](gap_analysis/extractions/). A machine-readable copy of the register is in [literature_tracker.csv](literature_tracker.csv). Local PDFs, download links and checksums: [../references/README.md](../references/README.md).
 
 **IDs.** Original sources keep their numbers [1]–[16]; retired numbers ([9], [10], [12]) are not reused. N1–N10 were added by the screen (2026-11-23) and N11–N14 by the gap analysis (2026-11-30).
 
@@ -136,3 +136,4 @@
 | 2026-11-23 | Tracker created from the 17 project sources; [13] rechecked against the local PDF. |
 | 2026-11-23 | Systematic screen of 136 abstracts. Core reset to 20 papers + DBC; [9], [10] dropped, [12] replaced by N10, [5], [6], [17] to reserve. |
 | 2026-11-30 | Full-text gap analysis: 22 papers read in full or close substitute, 10 by abstract. Added to core: N11 PIWAD (from reserve), N12 Mairaj ud din & Ahmed (new), N13 Seyedin & Becker (new), N14 Pasqualetti et al. (from reserve). Read levels updated. Confirmed [3] uses the HCRL log, not X-CANIDS. Gap coverage rewritten. |
+| 2026-11-30 | Downloaded the open-access copies of the core and five reserve papers to `references/pdf/` (not in Git; manifest in `references/README.md`). 25 of 30 held; N1 and N9 need a browser; N13, [15], [16] closed. |

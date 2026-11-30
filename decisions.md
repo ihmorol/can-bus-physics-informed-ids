@@ -150,3 +150,22 @@ On normal dump2, 0.041% of moving rows were above the threshold. Conclusion: the
 - `reports/CAN IDS systematic literature review.md`: its core list, keep/drop and gap verdicts were superseded. The still-valid parts (method, flow counts, records without abstracts, the 136-record screening log) moved to `research/screening/literature_screening_record.md`; the per-stream notes moved from `research_notes/` to `research/screening/stream_notes/`.
 
 References are unchanged: the current register is `research/literature_tracker.md`.
+
+## 2026-11-30: Implementation plan, local references, analysis fixed before results
+
+**Plan.** `implementation_plan.md` replaces `implementation_guide.md` (removed; in Git history). Every step of the guide is kept as a work package (WP0–WP11). New: an evidence-to-design table (§2), the pipeline with stages, code layout and data contracts (§4), leakage and freeze guards built into the code (§4.5), a test plan (§7), a schedule (§8) and an analysis plan (§6).
+
+**New choices (all before any relation fitting, training or test scoring):**
+1. Attack placement: one fixed seed (`20261130`); **the same slots are used for every attack set**, so all comparisons are paired across detectors, sizes and shapes.
+2. Primary analysis: detection pooled over single-signal attacks (offset, drift, freeze; all sizes) on targets that keep a relation after the gate. Per-instance detection is averaged over the 5 seeds; the 95% CI comes from a bootstrap over attack slots (10,000 resamples). The "real gain" rule is unchanged (CI excludes zero and mean gain > seed SD); Holm's correction across the three RQ1 contrasts. Per-set results are descriptive only. Reason: about 40–49 instances per set gives a CI half-width of about ±0.13 (calculated, §6.3), too wide for single-set claims.
+3. Test scoring re-scores only the windows an attack touches and splices them into the normal dump6 scores; a test checks equality with full re-scoring.
+4. Leakage guard in code: dump6 loads only for `test`, and only when `work/thresholds.json` is committed; thresholds commit is tagged `thresholds-frozen`.
+5. Training rule for D2–D4: Adam, early stopping on dump5 reconstruction error (patience 10). D3's first layer shrunk if needed so its weight count is within 5% of D2's.
+6. Full-group consistency check (T2.6): fitted intercepts break exact consistency by (f − 1)·b. If any kept residual moves by more than 0.5 robust spreads on dump5, add an "oracle" group variant that propagates the wheel edit through the fitted relations.
+7. Minimum viable Stage 3 if time runs short: D1, D2, D3, D5; offset and drift; 3 seeds.
+
+**References.** Open-access copies of the core papers and five reserve papers downloaded with `references/download_references.py` to `references/pdf/` (25 of 30 held; N1 and N9 need a browser; N13, [15], [16] closed). PDFs are kept out of Git because the repository is public; `references/README.md` lists links, versions and checksums. `references/ISI_2026_Princy.pdf` ([13], IEEE) was taken out of Git for the same reason; the local copy is kept.
+
+**Removed (still in Git history):** `implementation_guide.md` (superseded by the plan); `research/screening/stream_notes/` (their shortlists and rankings were superseded by the gap analysis; their exact search-log tables were copied into Appendix B of `research/screening/literature_screening_record.md`).
+
+**Data location.** This workspace has no `data/` folder; the 2026-11-16 copy is on another drive. WP1 copies it here.

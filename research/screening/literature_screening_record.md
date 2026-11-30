@@ -1,6 +1,6 @@
 # Literature screening record
 
-How the papers in this project were found and screened (2026-11-23). This is the search and screening record only: which papers were kept, what they show, and the gaps are in `research/literature_tracker.md` (current register) and `research/gap_analysis/gap_analysis.md` (full-text analysis, 2026-11-30). The per-stream search logs are in [stream_notes/](stream_notes/).
+How the papers in this project were found and screened (2026-11-23). This is the search and screening record only: which papers were kept, what they show, and the gaps are in `research/literature_tracker.md` (current register) and `research/gap_analysis/gap_analysis.md` (full-text analysis, 2026-11-30). The exact search queries for each stream are in Appendix B.
 
 Summary: five topic streams, 153 abstract-level screenings, 136 distinct records after removing duplicates (83 include, 11 uncertain, 42 exclude), 23 further records with no retrievable abstract. PRISMA-informed, not PRISMA-compliant: one AI screener per stream, abstract level, OpenAlex as the main database.
 
@@ -86,7 +86,7 @@ After resolution, the flow reads:
 | E (5) | Longari, LNCS 2023; Choi & Kim, LNCS 2021; Jia, IJCIP 2021; arXiv 2602.02781; ABS wheel-speed spoofing chapter, Springer 2013 |
 
 
-## Appendix: consolidated screening log (136 distinct records)
+## Appendix A: consolidated screening log (136 distinct records)
 
 Legend: inc = include, unc = uncertain, exc = exclude. Rel. is relevance (0–3, the highest rating across streams). RecIDs list every stream that screened the record. "n.r." means the authors were not recorded. Core or reserve roles in the reason column are as of 2026-11-23; current roles are in `research/literature_tracker.md`.
 
@@ -228,3 +228,185 @@ Legend: inc = include, unc = uncertain, exc = exclude. Rel. is relevance (0–3,
 | E23 | Stealthy attacks on nonlinear CPS | Zhang | 2021 | IEEE TAC | exc | 1 | Redundant with E02–E04 |
 | E24 | Shared Reality | Quinonez | 2021 | CPSIoTSec | exc | 1 | No adaptive-attacker evaluation |
 | E26 | Kalman-filter FDI detection (grid) | Manandhar | 2014 | IEEE TCNS | exc | 1 | Pre-2019; smart grid |
+
+## Appendix B: search logs per stream (exact queries)
+
+Copied verbatim from the per-stream working notes on 2026-11-30, when those notes were removed (their shortlists and rankings were superseded by the full-text gap analysis; the full notes remain in Git history at commit b93bd89). Hit counts are as the tools reported them on 2026-11-23.
+
+### Stream A: signal level learned ids
+
+
+| # | Date | Database / tool | Query / operation | Hits (where visible) | Notes |
+|---|---|---|---|---|---|
+| S1 | 2026-11-23 | Semantic Scholar Graph API `/paper/search` | `X-CANIDS signal-level intrusion detection CAN`, then `X-CANIDS explainable intrusion detection` | none (HTTP 429 rate limit, twice) | Unauthenticated search endpoint was rate-limited |
+| S2 | 2026-11-23 | OpenAlex `/works?search=` | `X-CANIDS` | 18,661 (fuzzy full-text match; first hit = X-CANIDS, W4387918052) | Used only to resolve the X-CANIDS work ID |
+| S3 | 2026-11-23 | OpenAlex `/works?filter=cites:W4387918052` (forward citation search of X-CANIDS), sorted by citations | all citing works, 2 pages of 50 | **89 citing works** | All 89 titles screened; all available abstracts searched for "X-CANIDS", "physic", "dynamics", "Hyundai", "Sonata" (see section 2b) |
+| S4 | 2026-11-23 | OpenAlex search | `CANShield deep learning signal-level intrusion detection` | 43 | Gave CANShield (IoT-J) |
+| S5 | 2026-11-23 | OpenAlex search | `CANet structured neural network intrusion detection controller area network` | count not recorded | Gave CANet, U-CAN, Rec-CNN, TL-IDS |
+| S6 | 2026-11-23 | OpenAlex search | `lightweight unsupervised online IDS masquerade attacks CAN` | count not recorded | Gave Moriano (JISA 2026), ROAD, Marfo (TIFS 2025) |
+| S7 | 2026-11-23 | OpenAlex search | `Digital Twin-Based Intrusion Detection Vehicle Powertrain CAN` | count not recorded | Gave Rahman et al. (arXiv only) |
+| S8 | 2026-11-23 | OpenAlex search | `ATHENA CAN intrusion detection` | count not recorded | Gave ATHENA (arXiv only) |
+| S9 | 2026-11-23 | OpenAlex search | `road dataset real controller area network masquerade` | count not recorded | Gave ROAD (PLoS ONE) and ICSCA 2023 comparison |
+| S10 | 2026-11-23 | OpenAlex search | `INDRA intrusion detection recurrent autoencoders automotive` | 48 | Gave INDRA (TCAD), Sensors 2025 adaptive AE |
+| S11 | 2026-11-23 | OpenAlex search | `CANnolo LSTM autoencoder controller area network` | 79 | Gave CANnolo (TNSM), CANdito (LNCS) |
+| S12 | 2026-11-23 | OpenAlex search | `vehicle dynamics physical consistency CAN bus intrusion detection signals` | 1,205 | Top hits were CANet, Rahman DT, generic ML; no explicit vehicle-dynamics IDS on X-CANIDS |
+| S13 | 2026-11-23 | OpenAlex search | `physics-informed anomaly detection in-vehicle CAN` | 10,460 | Gave Philip et al. (IEEE ISI 2026) and PIPD (RA-L 2025, UAV) |
+| S14 | 2026-11-23 | OpenAlex DOI lookup | `doi:10.3390/electronics13020377` | 1 | Resolved existing source [17] |
+| S15 | 2026-11-23 | Semantic Scholar `/paper/batch` (POST) | 11 IDs (DOIs/arXiv of X-CANIDS, CANShield, ATHENA, Rahman DT, Moriano, KBS 2025, C&S 2025, DGIDS, CA-GCN, CANdito) | 9 returned, 2 null (CA-GCN, CANdito) | The batch endpoint worked, but S2 had no abstracts for the Elsevier records |
+| S16 | 2026-11-23 | Crossref REST `/works/{doi}` | 5 DOIs (KBS 2025, C&S 2025 x2, IJAT 2025, LNCS 2023) | 5 records, **0 abstracts** | Elsevier and Springer do not deposit abstracts here |
+| S17 | 2026-11-23 | Web search | `"Signal-relationship-aware explainable intrusion detection" graph transformers ...` | 10 links | Only the DBLP record (KBS 328:114237) was found; no abstract |
+| S18 | 2026-11-23 | Web search | `"X-CANIDS dataset" intrusion detection signal` | 10 links | IEEE DataPort dataset page and the arXiv version of X-CANIDS |
+| S19 | 2026-11-23 | WebFetch ScienceDirect / SpringerLink | KBS 2025, IJAT 2025, LNCS 2023 pages | 403 / login redirect | Publisher pages blocked automated access |
+
+Not queried: Google Scholar ("cited by"), IEEE Xplore, ACM DL and Scopus. None of them were reachable with the tools available. The OpenAlex forward-citation search (S3) took the place of Google Scholar's "cited by" for X-CANIDS.
+
+---
+
+
+### Stream B: physics vehicle dynamics detection
+
+
+| # | Date | Database / tool | Search string | Hits visible | Notes |
+|---|---|---|---|---|---|
+| S1 | 2026-11-23 | Semantic Scholar Graph API `paper/search` | `vehicle dynamics model attack detection CAN bus` | n/a | HTTP 429 (rate-limited); no result |
+| S2 | 2026-11-23 | Semantic Scholar Graph API `paper/search` | `physical consistency in-vehicle network intrusion detection` | total = 339; top 20 inspected | Mostly pure data-driven / ECU fingerprinting (E1). ETFIDS and Energy-Truth were screened (B26, B27) |
+| S3-S8 | 2026-11-23 | Semantic Scholar `paper/search` | `physical consistency...`, `sensor spoofing detection vehicle dynamics observer`, `state-aware injection attack in-vehicle network`, `context-aware anomaly detection vehicle dynamics`, `heterogeneous sensors consistency vehicle anomaly detection`, `Kalman filter residual attack detection connected vehicle`, `physics-informed anomaly detection vehicle CAN` | n/a | All HTTP 429. Switched to web search plus S2 `paper/batch` by DOI / arXiv ID |
+| W1 | 2026-11-23 | Web search (extended) | `vehicle dynamics model in-vehicle network attack detection CAN signals physical consistency` | 9 links | Found the Digital-Twin powertrain IDS (B13), the UKF+ML SciTePress 2024 paper (not screened, see section 5) and SoK (B25) |
+| W2 | 2026-11-23 | Web search | `Wasicek Pese Weimerskirch Burakova Singh "Context-aware Intrusion Detection in Automotive Control Systems"` | 10 links | Author PDF found at weimerskirch.org |
+| W3 | 2026-11-23 | Web search | `Chen Shin Dadras "Context-Aware Anomaly Detection Using Vehicle Dynamics" RAID 2024` | 10 links | RAID 2024 PDF and DOI |
+| W4 | 2026-11-23 | Web search | `"Context-aware Intrusion Detection in Automotive Control Systems" escar 2017` | 10 links | Venue known only from a citing paper's reference list |
+| W5 | 2026-11-23 | Web search | `Ganesan Rao Shin "Exploiting Consistency Among Heterogeneous Sensors for Vehicle Anomaly Detection" SAE 2017` | 10 links | SAE Mobilus page, UMich PDF, and Guo et al. TVT 2019 (B05) |
+| W6 | 2026-11-23 | Web search | `SAID state-aware defense injection attacks in-vehicle network USENIX Security 2022 Xue` | 10 links | USENIX page and PDF |
+| W7 | 2026-11-23 | Web search (extended) | `Kalman filter sensor anomaly detection automated vehicles wheel speed GPS IMU attack T-ITS` | 9 links | van Wyk (B06), Wang AEKF (B07), Chen GPS (B11) |
+| W8 | 2026-11-23 | Web search (extended) | `bicycle model yaw rate steering attack detection CAN false data injection vehicle observer` | 9 links | Eslami (B14), Mousavi (B15), GPS-IDS (B10). An LiU MSc thesis on yaw-rate plausibility was not screened (thesis, I1) |
+| W9 | 2026-11-23 | Web search (extended) | `physics-informed intrusion detection in-vehicle CAN signals vehicle dynamics 2025` | 9 links | PCADS tele-driving (B19), Digital-Twin (B13), Ben Othmane ACC-IDS (B16) |
+| W10 | 2026-11-23 | Web search | `Philip 2026 physics-informed LSTM platoon cyber attack detection` | 10 links | Philip et al. 2026 NOT found. Found Vyas et al. ACC 2023 PINN platoon (B22) and Keijzer SMO (B20) |
+| W11 | 2026-11-23 | Web search | `survey attack detection resilience connected automated vehicles vehicle dynamics and control perspective IEEE TIV` | 10 links | Ju et al. TIV 2022 (B23) |
+| W12 | 2026-11-23 | Web search (extended) | `GNSS spoofing detection road vehicle wheel speed odometry IMU consistency journal` | 9 links | Broumandan & Lachapelle, Sensors 2018 (B24) |
+| W13 | 2026-11-23 | Web search | `"A Physics-Informed Neural Network Approach Towards Cyber Attack Detection in Vehicle Platoons"` | 10 links | DBLP confirms ACC 2023 |
+| W14 | 2026-11-23 | Web search | `"Physics-Informed Context-Aware Approach for Anomaly Detection in Tele-Driving Operations" false data injection` | 10 links | arXiv 2410.13962, accepted at IEEE Access |
+| W15 | 2026-11-23 | Web search (extended) | `CAN bus signal injection detection kinematic model wheel speed yaw rate real vehicle data intrusion detection journal` | 9 links | Ben Othmane et al. TDSC (B17), Jichici/Groza J1939 (B18) |
+| W16 | 2026-11-23 | Web search (extended) | `Philip physics-informed long short-term memory vehicle platoon false data injection detection 2026 journal` | 9 links | Philip et al. 2026 still not found |
+| W17 | 2026-11-23 | Web search | `"Detecting Attacks Against Robotic Vehicles: A Control Invariant Approach" abstract quadrotor rover` | 10 links | Author PDF at cs.purdue.edu (B08) |
+| A1 | 2026-11-23 | arXiv API `export.arxiv.org/api/query?id_list=` | 2004.09496, 2405.08359, 2310.05407, 2503.17067, 2608.17093, 2604.15996, 1908.00732, 2511.15925, 2603.01173, 2410.13962, 2104.03798, 2310.17091 | 12 records | Abstracts plus journal_ref / DOI / comment fields used for preprint-to-publication checks |
+| P1 | 2026-11-23 | S2 `paper/batch` and `paper/search/match` | DOIs / arXiv IDs / exact titles of B01-B27 | most records returned | Some title-match calls stayed rate-limited (Jichici J1939, Ben Othmane TDSC); their citations are "not checked" |
+
+Databases not reachable or not used: Scopus (no access), IEEE Xplore and ACM DL (ACM DL returned HTTP 403), Google Scholar (not tried, to avoid blocking), SAE Mobilus full text (not needed; the UMich author PDF was used).
+
+---
+
+
+### Stream C: physics informed ml detection
+
+
+### Databases and tools
+- **Semantic Scholar Graph API, search endpoint** (`/graph/v1/paper/search`). All 8 keyword queries returned HTTP 429 (rate limit, no API key). **No hits came from S2 search.** The queries tried were: "physics-informed cyberattack detection"; "physics-guided machine learning cyberattack detection electric vehicles"; "physics-informed neural network attack detection vehicle platoon"; "physics-informed anomaly detection autoencoder cyber-physical"; "physics-informed false data injection detection"; "physics-informed intrusion detection CAN bus"; "physics-informed LSTM anomaly detection"; "physics-constrained autoencoder anomaly detection".
+- **Semantic Scholar Graph API, batch endpoint** (`/paper/batch`). Used after the search endpoint failed, only to cross-check citation counts and venues by DOI and to fetch abstracts that OpenAlex lacked. It worked on the 1st call and on a retried 3rd call.
+- **OpenAlex works API** (`api.openalex.org/works?search=...&filter=from_publication_date:2019-01-01`). This was the main search engine. For each query the first 12 to 25 results were inspected by title. Abstracts were then fetched for candidates by DOI.
+- **Web search** (general): one query on the Scopus status of JESA (IIETA).
+- IEEE Xplore, Google Scholar, ScienceDirect and Scopus were **not** queried directly. Venue and DOI data come from OpenAlex and S2 metadata.
+
+### OpenAlex queries (filter: published 2019-01-01 or later; the hit count is OpenAlex `meta.count` for relevance-ranked full-text search, so it is very inflated)
+| # | Query string | Hits | Inspected |
+|---|---|---|---|
+| 1 | physics-informed cyberattack detection | 2,658 | top 25 |
+| 2 | physics-guided machine learning cyberattack detection | 3,060 | top 25 |
+| 3 | physics-informed neural network attack detection platoon | 249 | top 25 |
+| 4 | physics-informed anomaly detection autoencoder | 6,443 | top 25 |
+| 5 | physics-informed false data injection attack detection | 2,237 | top 25 |
+| 6 | physics-informed intrusion detection vehicle | 2,962 | top 25 |
+| 7 | physics-informed LSTM attack detection | 3,687 | top 25 |
+| 8 | physics-constrained autoencoder anomaly detection cyber-physical | 1,797 | top 25 |
+| 9 | physics-informed anomaly detection unmanned aerial vehicle attack | 772 | top 25 |
+| 10 | physics-informed machine learning industrial control system attack detection | 7,350 | top 25 |
+| 11 | physics-informed CAN bus intrusion detection | 1,103 | top 15 |
+| 12 | homomorphic encryption conservative physics-informed neural network CAN | 67 | top 15 |
+| 13 | sensor anomaly detection automated vehicles Kalman filter convolutional neural network | 2,897 | top 15 |
+| 14 | physics-informed anomaly detection connected autonomous vehicles sensor | 3,648 | top 15 |
+| 15 | vehicle dynamics model deep learning anomaly detection in-vehicle network | 32,437 | top 15 |
+| 16 | hybrid model-based data-driven attack detection vehicle | 38,054 | top 15 |
+| 17 | physics-informed machine learning vehicle sensor spoofing detection | 830 | top 15 |
+| 18 | kinematic consistency anomaly detection vehicle CAN signals | 2,796 | top 15 |
+| 19 | physics-informed autoencoder attack detection water treatment | 479 | top 15 |
+| 20 | physics-informed attack detection electric vehicle battery powertrain | 138 | top 15 |
+| 21 | physics-informed deep learning cyberattack connected vehicles | 1,097 | top 12 |
+| 22 | Dey cyber attack detection platoon physics | 76 | top 12 |
+| 23 | Guo Ye cyberattack electric vehicle drive detection | 347 | top 12 |
+| 24 | SAVIOR robust physical invariants autonomous vehicles | 82 | top 12 |
+| 25 | PID-Piper robotic vehicles attack recovery | 29 | top 12 |
+| 26 | physics-informed attack detection electric motor drive | 964 | top 12 |
+| 27 | physics-informed neural network anomaly detection in-vehicle network signals | 6,574 | top 12 |
+| 28 | physics-based features machine learning attack detection automotive sensor | 2,842 | top 12 |
+
+Title-filter step: about 450 result rows were inspected. Titles that were plainly off-topic were dropped (high-energy physics, video, medical, PDE solvers, surveys with no detection method, energy management). Candidates then went to abstract retrieval. **33 distinct records were screened on their abstracts** (C01 to C33). Three further candidates could not be screened because no abstract could be retrieved (listed in section 5).
+
+### Other lookups
+- Web search: `"Journal Européen des Systèmes Automatisés" Scopus indexed IIETA coverage discontinued`. Results were IIETA's own journal pages ([IIETA JESA page](https://www.iieta.org/journals/jesa)).
+
+---
+
+
+### Stream D: datasets evaluation surveys
+
+
+| # | Database / tool | Search string (exact) | Hits visible | Notes |
+|---|---|---|---|---|
+| S1-S7 | Semantic Scholar Graph API `/paper/search` | "ROAD real oem automotive dataset CAN intrusion detection"; "X-CANIDS signal-aware explainable intrusion detection"; "SynCAN signal-level CAN intrusion detection CANet"; "can-train-and-test CAN intrusion detection datasets"; "survey in-vehicle network intrusion detection"; "systematic literature review in-vehicle intrusion detection"; "CAN intrusion detection datasets evaluation critique" | none returned | All seven calls returned HTTP 429 "Too Many Requests" (no API key). Later single-paper DOI lookups on S2 worked and were used for abstracts/counts. |
+| O1 | OpenAlex works search | ROAD real OEM automotive dataset CAN intrusion detection | 253 | top 5 inspected with abstracts |
+| O2 | OpenAlex | X-CANIDS signal-aware explainable intrusion detection | 80 | top 5 with abstracts |
+| O3 | OpenAlex | can-train-and-test CAN intrusion detection | 99,413 (keyword OR-matching, mostly noise) | top 5 with abstracts |
+| O4 | OpenAlex | CANet SynCAN intrusion detection | 45 | top 5 with abstracts |
+| O5 | OpenAlex | survey intrusion detection in-vehicle networks | 40,330 | top 10 titles, then abstracts of relevant ones |
+| O6 | OpenAlex | systematic literature review controller area network intrusion detection | 11,131 | top 10 titles |
+| O7 | OpenAlex | AI-based intrusion detection systems in-vehicle networks survey | 21,026 | top 10 titles |
+| O8 | OpenAlex | CAN intrusion detection dataset | 133,913 | top 10 titles |
+| O9 | OpenAlex | CAN bus attack dataset moving vehicles | 7,099 | top 10 titles |
+| O10 | OpenAlex | evaluation automotive intrusion detection false positive realistic | 1,971 | top 10 titles |
+| O11 | OpenAlex | CAN intrusion detection evaluation pitfalls benchmark | 2,564 | top 10 titles |
+| O12 | OpenAlex | real-world applicability automotive CAN intrusion detection | 5,633 | top 8 titles |
+| O13 | OpenAlex | CrySyS dataset CAN traffic logs fabrication masquerade | 20 | top 8 titles (found Koltai et al. 2026) |
+| O14 | OpenAlex | in-vehicle network intrusion detection deep convolutional neural network Song | 6,449 | top 8 titles |
+| O15 | OpenAlex | assessment method automotive intrusion detection system performance | 8,023 | top 8 titles |
+| O16 | OpenAlex | evaluation framework network intrusion detection in-vehicle CAN | 41,593 | top 8 titles |
+| O17 | OpenAlex | signal-level CAN dataset physical attack verification | 68,384 | top 8 titles (mostly noise) |
+| O18 | OpenAlex | CAN intrusion detection data leakage train test split | 6,853 | top 8 titles; **no automotive-specific leakage paper found** |
+| O19 | OpenAlex | taxonomy and survey of cyber-physical intrusion detection approaches for vehicles | 6,445 | top 2 |
+| O20 | OpenAlex | physics-based context-aware intrusion detection vehicle CAN signals survey | 3,415 | top 6 with abstracts |
+| O21 | OpenAlex | physical invariants intrusion detection vehicle sensor CAN | 2,451 | top 6 titles |
+| O22 | OpenAlex | Comprehensive experimental analyses of automotive attack surfaces | 8,600 | top 3 |
+| O23 | OpenAlex | Remote exploitation of an unaltered passenger vehicle | 1,028 | top 3; **Miller & Valasek white paper not indexed as a work** |
+| W1 | WebSearch | "On the Real-World Applicability of Automotive CAN Intrusion Detection Systems" | 10 | found USENIX VehicleSec '26 paper |
+| W2 | WebSearch | X-CANIDS dataset IEEE DataPort Hyundai Sonata signal | 10 | found DataPort record |
+| F1-F6 | Direct fetches | PLOS ONE full text of ROAD paper; USENIX pages (Lazeski 2026, Checkoway 2011); athene-center.de listing; IEEE DataPort node/12755; GitHub API `commaai/opendbc` contents | n/a | used for full-text facts and source-status checks |
+
+DOI lookups (OpenAlex `works/doi:` and S2 `paper/DOI:`) were used to retrieve full abstracts for every included record.
+
+---
+
+
+### Stream E: stealthy consistent attacks
+
+
+| # | Date | Database / tool | Search string (exact) | Hits shown by source | Records inspected | Notes |
+|---|---|---|---|---|---|---|
+| S0 | 2026-11-23 | Semantic Scholar Graph API `/paper/search` | 10 queries (CAN adversarial, CAN evasion, Urbina title, Mo & Sinopoli, Teixeira, Pasqualetti, signal-level CAN adversarial, vehicle sensor spoofing, CAN masquerade, multi-signal stealthy) | n/a | 0 | All calls returned HTTP 429 (rate limited, no API key). No Semantic Scholar data was used. |
+| S1 | 2026-11-23 | OpenAlex `/works?search=` | `evasion attacks CAN automotive intrusion detection` | 660 | top 8 | |
+| S2 | 2026-11-23 | OpenAlex | `adversarial attack in-vehicle network intrusion detection` | 12,206 | top 8 | Many hits are generic network IDS (E1) |
+| S3 | 2026-11-23 | OpenAlex | `Limiting the impact of stealthy attacks on industrial control systems` | 3,142 | top 8 | |
+| S4 | 2026-11-23 | OpenAlex | `false data injection attacks control systems Kalman filter detector` | 1,531 | top 8 | Mostly smart-grid / NCS FDI variants (low relevance) |
+| S5 | 2026-11-23 | OpenAlex | `secure control framework resource-limited adversaries` | 49,087 | top 8 | Only the Teixeira paper was relevant |
+| S6 | 2026-11-23 | OpenAlex | `attack detection identification cyber-physical systems` | 65,789 | top 8 | |
+| S7 | 2026-11-23 | OpenAlex | `masquerade attack CAN signal detection` | 7,282 | top 8 | |
+| S8 | 2026-11-23 | OpenAlex | `stealthy attack vehicle sensor spoofing dynamics` | 929 | top 8 | |
+| S9 | 2026-11-23 | OpenAlex | `adversarial CAN message generation intrusion detection` | 11,662 | top 8 | Mostly GAN-for-IDS (E1/E2) |
+| S10 | 2026-11-23 | OpenAlex | `physics-based attack detection CPS adaptive attacker evaluation` | 3,115 | top 8 | |
+| S11 | 2026-11-23 | OpenAlex | `context-aware intrusion detection vehicle signals adversarial` | 6,418 | top 8 | Mostly detector papers and surveys |
+| S12 | 2026-11-23 | OpenAlex (known-item / title search) | `SAVIOR securing autonomous vehicles robust physical invariants`; `Constrained concealment attacks against reconstruction-based anomaly detectors industrial control systems`; `Stealthy Attacks against Robotic Vehicles Protected by Control-based Intrusion Detection`; `Shared Reality detecting stealthy attacks autonomous vehicles`; `Detecting CAN Masquerade Attacks with Signal Clustering Similarity`; `Black-box Stealthy GPS Attacks on Unmanned Aerial Vehicles`; `On the performance degradation of cyber-physical systems under stealthy integrity attacks`; `revealing stealthy attacks in control systems`; `CANShield deep learning intrusion detection signal-level` | 89 / 132 / 864 / 1,060 / 1,580 / 172 / 2,713 / 7,323 / 43 | top 8 each | Two more title queries (`Evading Voltage-Based...`, `CASAD...`) returned HTTP 429. Abstracts were taken from other sources instead (see S15). |
+| S13 | 2026-11-23 | Web search (general engine) | `adversarial attack CAN bus intrusion detection evasion signal-level` | 10 results | 10 | Found arXiv 2506.10620, NDSS VehicleSec 2024 paper, arXiv 2602.02781 (preprint), CANShield, Moriano |
+| S14 | 2026-11-23 | Web search | `stealthy sensor attack vehicle dynamics consistent wheel speed spoofing detection` | 10 results | 10 | Found arXiv 2604.15996 (preprint, lateral dynamics), ABS wheel-speed spoofing chapter (Springer, 2013) and RAID 2024 dynamics IDS (Chen, Shin, Dadras). Abstracts were not retrieved for these, so they were not screened. |
+| S15 | 2026-11-23 | Publisher and preprint pages fetched directly | usenix.org (SAVIOR abstract); ndss-symposium.org (DUET abstract); arxiv.org/abs/1212.0226 (Teixeira abstract); arxiv.org/abs/2506.10620 (Longari abstract); Crossref API (metadata for 10.1016/j.automatica.2014.10.067, 10.1145/3419474, 10.14722/ndss.2021.23013) | n/a | n/a | Used for verbatim abstracts and venue checks |
+
+Citation counts come from OpenAlex `cited_by_count`, retrieved 2026-11-23, unless stated otherwise. Crossref `is-referenced-by-count` is given where it was checked. Google Scholar was not used, and Scopus could not be queried. All Scopus statements are venue-level judgements only.
+
+---
+
