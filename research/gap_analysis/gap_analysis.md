@@ -1,6 +1,6 @@
 # Gap analysis and claim check
 
-Written 2026-11-30. Based on full-text reading of the core and novelty-risk papers. Evidence notes with page locators and verbatim quotes: [extractions/](extractions/) (R1 to R5). Earlier steps: the systematic screen (`reports/CAN IDS systematic literature review.md`) and the source register (`research/literature_tracker.md`).
+Written 2026-11-30. Based on full-text reading of the core and novelty-risk papers. Evidence notes with page locators and verbatim quotes: [extractions/](extractions/) (R1 to R5). Earlier steps: the systematic screen (`research/screening/literature_screening_record.md`) and the source register (`research/literature_tracker.md`).
 
 ## 1. Result in brief
 
@@ -35,7 +35,7 @@ Totals: 22 papers in full text or close substitute, 10 by abstract only. A bound
 
 ## 3. Claim register
 
-Every claim made in the 22 November proposal, the literature review, the glossary and the slides, checked against the full texts. Verdicts: **stands**, **narrowed** (true only in a smaller form), **falls** (remove it), **untested** (no evidence either way; do not claim).
+Every claim made in the 22 November proposal, the literature review, the glossary and the Stage 1 slides, checked against the full texts. Verdicts: **stands**, **narrowed** (true only in a smaller form), **falls** (remove it), **untested** (no evidence either way; do not claim).
 
 ### 3.1 Background and motivation claims
 
@@ -137,7 +137,7 @@ Bounded to the papers read (section 2). Field-wide novelty is **unverified** unt
 
 **May not claim.** First physics-informed CAN detector; first physics-only baseline; first normal-data or fixed-budget threshold; that physics helps mainly under distribution shift; that learned detectors generally have high false-alarm rates; results for other cars; a PINN in the strict sense.
 
-**Feasibility.** Unchanged from `research/methodology_feasibility.md`: CPU only, a few hours of training (5 detectors × 5 seeds, plus λ grid). D5 adds no training. The 1D convolutional autoencoder costs about the same as the fully connected one at 20 ms subsampling.
+**Feasibility.** CPU only (Ryzen 5 5625U, 8 GB RAM, no CUDA). Estimated a few hours of training in total (D2 to D4 × 5 seeds, plus the λ grid); D1 and D5 need no training. Details: `implementation_guide.md` step 1.
 
 ## 7. Verification still needed
 

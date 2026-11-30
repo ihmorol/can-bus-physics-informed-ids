@@ -1,6 +1,6 @@
 # Literature tracker
 
-**Current register, updated 2026-11-30 after the full-text gap analysis.** How the papers were chosen: the systematic screen of 136 abstracts ([reports/CAN IDS systematic literature review.md](../reports/CAN%20IDS%20systematic%20literature%20review.md), 2026-11-23). What they show: [gap_analysis/gap_analysis.md](gap_analysis/gap_analysis.md) and the evidence notes in [gap_analysis/extractions/](gap_analysis/extractions/). A machine-readable copy of the register is in [literature_tracker.csv](literature_tracker.csv).
+**Current register, updated 2026-11-30 after the full-text gap analysis.** How the papers were chosen: the systematic screen of 136 abstracts ([screening/literature_screening_record.md](screening/literature_screening_record.md), 2026-11-23). What they show: [gap_analysis/gap_analysis.md](gap_analysis/gap_analysis.md) and the evidence notes in [gap_analysis/extractions/](gap_analysis/extractions/). A machine-readable copy of the register is in [literature_tracker.csv](literature_tracker.csv).
 
 **IDs.** Original sources keep their numbers [1]–[16]; retired numbers ([9], [10], [12]) are not reused. N1–N10 were added by the screen (2026-11-23) and N11–N14 by the gap analysis (2026-11-30).
 
