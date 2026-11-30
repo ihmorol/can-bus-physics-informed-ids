@@ -1,7 +1,7 @@
 {
   "name": "methodology_flowchart",
   "title": "CAN IDS methodology",
-  "caption": "Five detectors, with physics as inputs, as a training penalty, as a fused score, alone or not at all, are built from normal driving only, judged at thresholds frozen before testing, and compared on attacks injected into an unseen real-car recording.",
+  "caption": "Five detectors, with vehicle physics as inputs, as a training penalty, as a fused score, alone or not at all, are trained on normal driving, judged at one false-alarm budget frozen before testing, and compared on attacks injected into an unseen real-car recording, to show where physics helps a CAN intrusion detector.",
   "page": "a4-landscape",
   "writing": {
     "forbid_dashes": true,
@@ -10,47 +10,62 @@
   },
   "elements": [
     {
+      "type": "box",
+      "id": "q",
+      "x": 46,
+      "y": 16,
+      "w": 1108,
+      "h": 76,
+      "tone": "peach",
+      "title": "Question and gap",
+      "size": 12,
+      "lines": [
+        "where should explicit vehicle physics enter a CAN intrusion detector: as inputs, as a training penalty, or as a fused score?",
+        "earlier studies used one place, or mixed several so the effects cannot be separated; none compared them on real-car CAN data"
+      ]
+    },
+    {
       "type": "group",
       "id": "g1",
       "x": 46,
-      "y": 24,
+      "y": 128,
       "w": 1108,
-      "h": 136,
+      "h": 114,
       "tab": "1 · Data and physics"
     },
     {
       "type": "group",
       "id": "g2",
       "x": 46,
-      "y": 196,
+      "y": 278,
       "w": 370,
-      "h": 250,
+      "h": 230,
       "tab": "2 · Attack sets"
     },
     {
       "type": "group",
       "id": "g3",
       "x": 432,
-      "y": 196,
+      "y": 278,
       "w": 722,
-      "h": 250,
+      "h": 230,
       "tab": "3 · Detectors, per seed"
     },
     {
       "type": "group",
       "id": "g4",
       "x": 46,
-      "y": 482,
+      "y": 544,
       "w": 1108,
-      "h": 350,
+      "h": 288,
       "tab": "4 · Test"
     },
     {
       "type": "row",
-      "y": 46,
+      "y": 150,
       "h": 76,
       "x0": 66,
-      "x1": 950,
+      "x1": 966,
       "gap": 24,
       "items": [
         {
@@ -58,11 +73,11 @@
           "id": "data",
           "tone": "peach",
           "number": 1,
-          "title": "X-CANIDS signals",
+          "title": "X-CANIDS data",
           "size": 12,
           "lines": [
-            "7 recordings, 688 signals",
-            "checked: 5 ms grid, no gaps"
+            "public, real 2017 Hyundai Sonata",
+            "7 recordings, 5 ms grid, checked"
           ]
         },
         {
@@ -74,7 +89,7 @@
           "size": 12,
           "lines": [
             "train 1 to 4, validation 5",
-            "recording 6: test only"
+            "test 6; idle 7 for false alarms"
           ]
         },
         {
@@ -85,17 +100,17 @@
           "title": "Fit relations",
           "size": 12,
           "lines": [
-            "R1 to R5, least squares, ≥ 5 km/h",
-            "keep if R^{2} ≥ 0.8 (our choice)"
+            "R1 to R5 on speeds, yaw, rpm",
+            "least squares on 1 to 4, ≥ 5 km/h"
           ]
         },
         {
           "type": "diamond",
           "id": "kept",
-          "w": 200,
-          "title": "Any relation kept?",
+          "w": 230,
+          "title": "Relations hold?",
           "lines": [
-            "on validation"
+            "R^{2} ≥ 0.8 on recording 5"
           ]
         }
       ]
@@ -103,9 +118,9 @@
     {
       "type": "box",
       "id": "stop",
-      "x": 974,
-      "y": 61,
-      "w": 160,
+      "x": 990,
+      "y": 165,
+      "w": 144,
       "h": 46,
       "tone": "red",
       "title": "Stop and re-plan",
@@ -124,30 +139,32 @@
       "type": "box",
       "id": "inject",
       "x": 66,
-      "y": 218,
+      "y": 300,
       "w": 330,
       "h": 76,
       "tone": "peach",
       "number": 4,
       "title": "Attack injector",
+      "size": 12,
       "lines": [
         "offset, drift, freeze, replay",
-        "whole message, full and partial group"
+        "whole message; full and partial group"
       ]
     },
     {
       "type": "box",
       "id": "copies",
       "x": 66,
-      "y": 330,
+      "y": 396,
       "w": 330,
       "h": 76,
       "tone": "peach",
       "number": 5,
       "title": "Attacked test copies",
+      "size": 12,
       "lines": [
-        "sizes 3×, 10×, 30× signal noise",
-        "10 s attacks, fixed seed"
+        "3×, 10×, 30× short-term noise",
+        "group scale *f* 1.02 to 1.10; 10 s each"
       ]
     },
     {
@@ -159,11 +176,11 @@
       "type": "arrow",
       "from": "split.bottom",
       "to": "inject.top@0.8",
-      "via_y": 178,
-      "label": "test recording",
+      "via_y": 260,
+      "label": "recording 6",
       "label_at": [
         404,
-        150
+        254
       ],
       "label_anchor": "start"
     },
@@ -171,9 +188,9 @@
       "type": "frame",
       "id": "dets",
       "x": 452,
-      "y": 218,
+      "y": 300,
       "w": 682,
-      "h": 104,
+      "h": 88,
       "tone": "blue",
       "number": 6,
       "title": "Five detectors, same inputs",
@@ -189,15 +206,15 @@
         },
         {
           "title": "D3",
-          "line": "D2 + residual inputs"
+          "line": "D2 + physics inputs"
         },
         {
           "title": "D4",
-          "line": "D2 + *λ* × physics loss"
+          "line": "D2 + physics loss"
         },
         {
           "title": "D5",
-          "line": "fuse D1 and D2"
+          "line": "D1, D2 fused"
         }
       ]
     },
@@ -207,14 +224,14 @@
       "to": "dets.top",
       "label": "YES: kept relations",
       "label_at": [
-        850,
-        176
+        860,
+        256
       ],
       "label_anchor": "start"
     },
     {
       "type": "row",
-      "y": 356,
+      "y": 412,
       "h": 76,
       "x0": 452,
       "x1": 1134,
@@ -228,8 +245,8 @@
           "title": "Train models",
           "size": 12,
           "lines": [
-            "training drives only",
-            "*λ* picked on validation"
+            "D2 to D4 on recordings 1 to 4",
+            "*λ* chosen on normal recording 5"
           ]
         },
         {
@@ -249,8 +266,8 @@
           "title": "Freeze thresholds",
           "size": 12,
           "lines": [
-            "99.9th pct on recording 5",
-            "saved before any test"
+            "99.9th pct of normal recording 5",
+            "one budget for all five"
           ],
           "no_arrow_in": true
         }
@@ -277,7 +294,7 @@
     },
     {
       "type": "row",
-      "y": 504,
+      "y": 566,
       "h": 76,
       "x0": 66,
       "x1": 1134,
@@ -292,7 +309,7 @@
           "size": 12,
           "lines": [
             "recording 6 with our edits",
-            "normal and idle drives too"
+            "normal 6 and idle 7 too"
           ]
         },
         {
@@ -304,16 +321,16 @@
           "size": 12,
           "lines": [
             "detection rate, false alarms per hour",
-            "AUROC, delay, paired CIs"
+            "AUROC, time to first alarm"
           ]
         },
         {
           "type": "diamond",
           "id": "gain",
           "w": 240,
-          "title": "Gain beyond CI and seeds?",
+          "title": "Gain is real?",
           "lines": [
-            "D3, D4, D5 against D2"
+            "paired CI and seed spread"
           ]
         },
         {
@@ -324,11 +341,18 @@
           "title": "Compare placements",
           "size": 12,
           "lines": [
-            "inputs vs loss vs fusion",
+            "D3 vs D4 vs D5 against D2",
             "by attack, size and target"
-          ]
+          ],
+          "no_arrow_in": true
         }
       ]
+    },
+    {
+      "type": "arrow",
+      "from": "gain.right",
+      "to": "locate.left",
+      "label": "YES"
     },
     {
       "type": "arrow",
@@ -337,7 +361,7 @@
       "label": "attacked copies",
       "label_at": [
         176,
-        470
+        534
       ],
       "label_anchor": "start"
     },
@@ -345,11 +369,11 @@
       "type": "arrow",
       "from": "thr.bottom",
       "to": "score.top@0.85",
-      "via_y": 464,
+      "via_y": 526,
       "label": "frozen thresholds",
       "label_at": [
         600,
-        458
+        520
       ],
       "label_anchor": "start"
     },
@@ -357,12 +381,13 @@
       "type": "box",
       "id": "side",
       "x": 66,
-      "y": 620,
+      "y": 662,
       "w": 528,
       "h": 76,
       "tone": "cyan",
       "number": 12,
       "title": "Side check",
+      "size": 12,
       "lines": [
         "the dataset's own attacks on recording 6",
         "reported in a separate table"
@@ -378,7 +403,7 @@
       "type": "box",
       "id": "nogain",
       "x": 618,
-      "y": 620,
+      "y": 662,
       "w": 240,
       "h": 76,
       "tone": "red",
@@ -393,16 +418,16 @@
       "type": "box",
       "id": "rqs",
       "x": 882,
-      "y": 620,
+      "y": 662,
       "w": 252,
       "h": 76,
       "tone": "purple",
       "number": 13,
-      "title": "Answer RQ3 and RQ4",
+      "title": "Physics only and limits",
       "size": 12,
       "lines": [
-        "physics only vs best learner",
-        "group attacks nobody caught"
+        "D1 vs best learner (RQ3)",
+        "group attacks nobody caught (RQ4)"
       ]
     },
     {
@@ -410,7 +435,11 @@
       "from": "gain.bottom",
       "to": "nogain.top",
       "label": "NO",
-      "label_side": "right"
+      "label_at": [
+        748,
+        656
+      ],
+      "label_anchor": "start"
     },
     {
       "type": "arrow",
@@ -426,16 +455,16 @@
       "type": "box",
       "id": "paper",
       "x": 66,
-      "y": 736,
+      "y": 758,
       "w": 1068,
-      "h": 76,
+      "h": 54,
       "tone": "orange",
       "number": 14,
-      "title": "Paper and package",
+      "title": "Paper and design guidance",
       "thick": true,
+      "size": 12,
       "lines": [
-        "one results table per research question, every number traced to a saved results file",
-        "code, split, fitted relations, thresholds and the decisions log; dataset files not shared"
+        "evidence on where physics helps a CAN detector and which attacks it cannot see; code, split, relations, thresholds and decisions log shared"
       ]
     },
     {

@@ -139,3 +139,14 @@ On normal dump2, 0.041% of moving rows were above the threshold. Conclusion: the
 11. Alarm event: rows above threshold merged across gaps under 1 s; an alarm overlapping an attack's rows (or ending within 2 s after it) is a hit, not a false alarm.
 12. Extensions only: R6 (steering vs yaw), a CUSUM version of D1 (Urbina), rotating the test recording, recurrent backbones, sensitivity checks.
 13. Documents: all working documents rewritten to this scope. `proposal/proposal_v2.md` renamed to `proposal_v3.md` and rewritten. Stage 1 presentation files marked as a historical record.
+
+## 2026-11-30: One-page methodology figure rebuilt; outdated documents removed
+
+**Figure.** `proposal/figures/methodology_flowchart.*` rebuilt from a new spec with the `methodology-flowchart` skill (its builder's checks pass: 20 shapes, 22 arrows, 4 groups). The page now opens with the question and the gap, shows the four phases with the five detectors and their decision points, and ends with what the study delivers (evidence on where physics helps a CAN detector and which attacks it cannot see). Build note: on Windows the builder must run with `PYTHONUTF8=1` and absolute paths (`python build_diagram.py <abs>/methodology_flowchart.json --out <abs folder>`), otherwise `×` is mis-read as a dash and the browser cannot write the PDF.
+
+**Removed (still in Git history):**
+- `presentation/` (Stage 1 slides, speeches, Q&A, term sheets): their gap framing and four-detector design are superseded.
+- `research/methodology_feasibility.md`: every recommendation was decided on 2026-11-30 (entry above); the compute estimate moved to `implementation_guide.md` step 1.
+- `reports/CAN IDS systematic literature review.md`: its core list, keep/drop and gap verdicts were superseded. The still-valid parts (method, flow counts, records without abstracts, the 136-record screening log) moved to `research/screening/literature_screening_record.md`; the per-stream notes moved from `research_notes/` to `research/screening/stream_notes/`.
+
+References are unchanged: the current register is `research/literature_tracker.md`.

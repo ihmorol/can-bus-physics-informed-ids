@@ -14,7 +14,7 @@ CSE 4531 Computer Security research project, UIU, Fall 2026.
 |---|---|
 | [project_proposal.md](project_proposal.md) | Understanding the project: motivation, related work, gap, research questions, scope, data, method, evaluation, risks, sources and read levels, claims we may and may not make. |
 | [proposal/proposal_v3.md](proposal/proposal_v3.md) | The 2–3 page proposal for Stage 2 (short version of the file above). |
-| [proposal/figures/methodology_flowchart.pdf](proposal/figures/methodology_flowchart.pdf) | The whole method on one page. Also `.svg`, `.html`, `-preview.png`, and the `.json` spec. |
+| [proposal/figures/methodology_flowchart.pdf](proposal/figures/methodology_flowchart.pdf) | **The whole method on one page**: the question and gap, the four phases, the five detectors, the decisions, and what the study delivers. Also `.svg`, `.html`, `-preview.png`, and the `.json` spec (built with the `methodology-flowchart` skill). |
 | [literature_review.md](literature_review.md) | The Stage 2 literature review, built from full-text reading. |
 | [implementation_guide.md](implementation_guide.md) | Doing the project: fourteen steps from setup to final results, with core and extensions. |
 | [glossary.md](glossary.md) | Plain explanations of every technical term. |
@@ -29,22 +29,16 @@ If an idea is not in `project_proposal.md` or `implementation_guide.md`, it is o
 | [research/gap_analysis/gap_analysis.md](research/gap_analysis/gap_analysis.md) | Full-text gap analysis (2026-11-30): which claims stand, are narrowed or fall, the gaps that remain, and how the project was narrowed. |
 | [research/gap_analysis/extractions/](research/gap_analysis/extractions/) | Evidence notes from the full-text reading, with page locators and verbatim quotes (five reading groups). |
 | [research/literature_tracker.md](research/literature_tracker.md) (+ `.csv`) | The current source register: core set, reserve list, removed sources, read levels, verification queue. |
-| [research/methodology_feasibility.md](research/methodology_feasibility.md) | Stage-by-stage feasibility review of the method, with which recommendations were adopted. |
-| [reports/CAN IDS systematic literature review.md](reports/CAN%20IDS%20systematic%20literature%20review.md) | The systematic screen of 136 abstracts (2026-11-23) that chose the papers to read. Its gap verdicts are superseded by the gap analysis. |
-| `research_notes/` | Per-stream search logs and screening tables behind that screen. |
+| [research/screening/literature_screening_record.md](research/screening/literature_screening_record.md) | How the papers were found: search method, flow counts and the log of all 136 screened records (2026-11-23). Per-stream search logs in `research/screening/stream_notes/`. |
 | [results/](results/) | Data checks so far: file inventory, signal check, signal plots. No detector results yet. |
 | [src/](src/) | Code. `inventory.py` checks the data files; `scratch/` holds a rough feasibility test (not a result). |
 | [references/](references/) | Papers we hold as files. `ISI_2026_Princy.pdf` is Philip et al. [13], IEEE ISI 2026. |
 | [course/](course/) | Course catalogue and marking rubric. |
 | `data/` | The dataset (not in Git; download from IEEE DataPort, see implementation guide). |
 
-## Stage 1 presentation (historical record)
-
-[presentation/](presentation/) holds the Stage 1 slides, speech, Q&A and term sheets as presented on 2026-11-22. They are **not** updated: their gap framing ("nobody combined learned detectors and physics") and their four-detector design are superseded. Each Markdown file there carries a note saying so. Use `project_proposal.md` for the current position.
-
 ## Status
 
-- Stage 1 proposal: presented.
+- Stage 1 proposal: presented on 2026-11-22. Its slides and speech were removed on 2026-11-30 because their framing is superseded (they remain in Git history).
 - Literature: systematic screen of 136 abstracts (2026-11-23), then full-text reading of 22 papers and a gap analysis (2026-11-30). Research question narrowed to the placement comparison; all working documents updated.
 - Data: downloaded and checked (steps 2 and 3 done; see `decisions.md` 2026-11-16 and `results/`).
 - **Next:** step 1 on the experiment machine (install `torch` and `pyarrow`, copy the data), then steps 4 and 5 (write `work/split.json`, fit the relations, apply the gate).

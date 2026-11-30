@@ -41,6 +41,8 @@ decisions.md
 - Python 3.11+ with `pandas`, `pyarrow`, `numpy`, `scipy`, `scikit-learn`, `matplotlib`, `torch` (CPU build).
 - **Known (2026-11-23):** on the project laptop (Ryzen 5 5625U, 8 GB RAM, no CUDA) `torch` and `pyarrow` are missing; install them. Copy the dataset to `data/signal/` on the machine that runs the experiments.
 
+**Resources (estimate, not measured).** Training data is about 117 min (dump1–4), about 70,000 one-second windows at a 0.1 s step. With 14 signals and 20 ms subsampling a window holds 700 values, about 0.2 GB for all windows in float32, so 8 GB RAM is enough if only the needed columns are loaded. A small convolutional autoencoder trains in minutes per run on this CPU; the core (D2 to D4 × 5 seeds, plus the λ grid) is a few hours. D1 and D5 need no training. Store attack specifications, not edited copies of dump6.
+
 **Done when** a script imports all of these and reads one parquet file.
 
 ## Step 2. Data and inventory — **done (2026-11-16)**
