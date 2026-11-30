@@ -1,5 +1,7 @@
 # Proposal pitch: slide guide (v4)
 
+> **Historical record (Stage 1, presented 2026-11-22).** Not updated. Its framing and design are superseded: the project now compares *where* physics enters a detector (five detectors D1–D5, including late fusion), and the physics-only baseline and normal-data threshold are method, not novelty. Current position: `../project_proposal.md`; reasons: `../research/gap_analysis/gap_analysis.md`.
+
 Files: [CAN_IDS_proposal_pitch_v4.pptx](CAN_IDS_proposal_pitch_v4.pptx) (current, editable) and [CAN_IDS_proposal_pitch_v4.pdf](CAN_IDS_proposal_pitch_v4.pdf) (backup for the projector). [build_deck.js](build_deck.js) regenerates the deck. The full spoken script is in each slide's **speaker notes**. For panel questions, use [defense_and_methodology.md](defense_and_methodology.md).
 
 ## The story in one line per slide

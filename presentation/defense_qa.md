@@ -1,5 +1,7 @@
 # Defence Q&A (questions the teacher may ask)
 
+> **Historical record (Stage 1, presented 2026-11-22).** Not updated. Its framing and design are superseded: the project now compares *where* physics enters a detector (five detectors D1–D5, including late fusion), and the physics-only baseline and normal-data threshold are method, not novelty. Current position: `../project_proposal.md`; reasons: `../research/gap_analysis/gap_analysis.md`.
+
 Short, honest answers in plain words. Two rules for every answer:
 - **Never claim a result.** No detector has been built yet. We have only downloaded the data and checked that the signals we need are there.
 - **If you don't know, say so** ("We have not checked that yet; it is part of step X").
