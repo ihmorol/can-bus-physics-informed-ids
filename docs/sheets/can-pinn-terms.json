@@ -1,0 +1,131 @@
+{
+  "name": "can-pinn-terms",
+  "title": "CAN IDS Physics Placement: words and symbols",
+  "caption": "One-page reading-aloud guide and plain-English explanations of every symbol, method name and technical term used across the CAN IDS placement sheets.",
+  "page": "a4-landscape",
+  "base_pt": 9,
+  "writing": {
+    "forbid_dashes": true,
+    "banned_words": [],
+    "forbid_words": ["supervisor", "committee"],
+    "default_banned": true
+  },
+  "pages": [
+    {
+      "heading": "Words and symbols: how to say them, what they mean",
+      "columns": [
+        {
+          "flex": 0.92,
+          "blocks": [
+            {
+              "type": "say",
+              "title": "1 · Symbols",
+              "tone": "peach",
+              "rows": [
+                ["*v*_{bar}", "v bar", "average of the four wheel speeds"],
+                ["*v*_{RL}, *v*_{RR}", "v R L, v R R", "rear left and rear right wheel speeds"],
+                ["*a*_{long}, *a*_{lat}", "a long, a lat", "forward and sideways acceleration (m/s^{2})"],
+                ["*ψ*_{rate}", "SYE rate", "turning speed around vertical axis"],
+                ["*N*, *g*", "N, g", "engine speed (rpm) and gear 3 to 7"],
+                ["*k*, *b*, *k*_{*g*}", "k, b, k g", "fitted slope, intercept, per-gear ratio"],
+                ["*r*, *R*^{2}", "r, R squared", "correlation and variance explained (≥ 0.8)"],
+                ["*e*_{*r*}", "e r", "left minus right side of physics rule *r*"],
+                ["*s*_{*r*}", "s r", "typical spread of *e*_{*r*} on train data"],
+                ["*μ*_{train}, *σ*_{train}", "MYOO train, SIG-muh train", "training mean and standard deviation"],
+                ["*σ*_{*s*}", "SIG-muh s", "short-term noise around 1 s average"],
+                ["Δ", "DEL-tuh", "attack size added to one signal"],
+                ["*f*, *f*^{2}", "f, f squared", "group scale factor (1.02 to 1.10)"],
+                ["*λ*", "LAM-duh", "weight on physics loss in D4 training"],
+                ["*τ*_{1}, *τ*_{2}", "TOW one, TOW two", "frozen alarm threshold for D1, D2"],
+                ["D1 to D5", "D one to D five", "the five detectors compared"],
+                ["CI, SD", "C I, S D", "95% confidence interval, seed spread"],
+                ["10^{−3}", "ten to the minus three", "0.001 (starting Adam learning rate)"]
+              ]
+            },
+            {
+              "type": "say",
+              "title": "2 · Names",
+              "tone": "blue",
+              "head": ["write", "say"],
+              "rows": [
+                ["CAN, ECU, DBC", "can, E C U, D B C"],
+                ["X-CANIDS", "ex-KAN-ids (dataset and paper)"],
+                ["Hyundai Sonata", "HYUN-day suh-NAH-tuh"],
+                ["Conv1D, LeakyReLU", "konv one D, LEE-kee rel-oo"],
+                ["Adam, MSE", "AD-um, M S E"],
+                ["MAD", "mad (median absolute deviation)"],
+                ["AUROC", "OR-ok (area under R O C curve)"],
+                ["PINN", "pin (physics-informed neural net)"],
+                ["PIWAD, CADD", "PIE-wad, kad"],
+                ["Parquet, PyTorch", "par-KAY, PIE-torch"],
+                ["Holm, Pasqualetti", "hohm, pas-kwuh-LET-ee"]
+              ]
+            }
+          ]
+        },
+        {
+          "flex": 1.45,
+          "blocks": [
+            {
+              "type": "words",
+              "title": "3 · Words, in plain terms",
+              "tone": "green",
+              "cols": 2,
+              "groups": [
+                {
+                  "name": "The car and the data",
+                  "items": [
+                    ["CAN bus", "the car's internal network. Any unit can send messages with no sender check, so fake values are possible."],
+                    ["ECU", "one car computer, such as brakes, engine or gearbox. Comparing signals from different units catches fake edits."],
+                    ["Signal and DBC", "one physical value such as wheel speed. The DBC map decodes raw CAN bytes into numbers."],
+                    ["5 ms grid", "one row every 5 milliseconds. Each column holds the latest received value, so all signals align in time."],
+                    ["Split by recording", "train on dump1 to 4, validate on dump5, test on dump6. Shuffling rows would leak near-identical moments."],
+                    ["Code guard", "a check in code that blocks dump6 until thresholds are committed and tagged in Git."]
+                  ]
+                },
+                {
+                  "name": "Physics and attacks",
+                  "items": [
+                    ["Relations R1 to R5", "five car rules: wheel agreement, speed change vs acceleration, yaw vs rear wheels, lateral force, and rpm per gear."],
+                    ["Gate (R^{2} ≥ 0.8)", "validation check on dump5. A rule that fails masks is dropped before any detector uses it."],
+                    ["Residual *e*_{*r*}", "how much a rule breaks: left side minus right side. Near 0 in normal driving, large under tampering."],
+                    ["MAD spread", "1.4826 times the median distance from the median. Measures typical spread without being thrown off by spikes."],
+                    ["Short-term noise *σ*_{*s*}", "the MAD spread of fast signal wiggle around a 1 s average. Sets attack sizes 3×, 10× and 30×."],
+                    ["Offset, drift, freeze", "add a fixed jump, add a growing ramp, or hold one value flat for 10 s while timing stays normal."],
+                    ["Replay (extension)", "overwrite a target with its own values from an earlier stretch of dump6."],
+                    ["Whole-message edit", "change all four wheel speeds at once. A wheel-to-wheel check misses it, so cross-unit speed rules are needed."],
+                    ["Full and partial group", "scale all related signals together by *f* (and *a*_{lat} by *f*^{2}) to hide from physics; partial leaves *VS_TCU* out."],
+                    ["T2.6 oracle check", "on dump5 at *f* = 1.05, if intercepts shift any residual > 0.5 *s*_{*r*}, add an exact-propagation variant."]
+                  ]
+                },
+                {
+                  "name": "Detectors and training",
+                  "items": [
+                    ["Trailing 1 s window", "50 samples spaced 20 ms apart ending now. Uses no future rows, so alarms cannot fire before an attack."],
+                    ["Conv1D autoencoder", "a small network that compresses a 1 s window and rebuilds it. High rebuild error (MSE) flags unusual inputs."],
+                    ["Placement", "where physics enters: inputs (D3), training loss only (D4), or fused test score (D5). Comparing these is our main question."],
+                    ["Penalty weight *λ*", "how hard D4 punishes physics errors in rebuilt signals during training. Ramped from 0 over 20% of epochs; never used in test scoring."],
+                    ["Late fusion D5", "takes the larger of D1/*τ*_{1} and D2/*τ*_{2}. Needs no training and no attack labels."],
+                    ["Seed", "the random start for weights (0 to 4) or attack slots (20261130). All detectors share the exact same attack slots."]
+                  ]
+                },
+                {
+                  "name": "Thresholds and checks",
+                  "items": [
+                    ["Frozen threshold *τ*", "99.9th percentile of normal dump5 scores (top 0.1%). Locked before dump6 is touched."],
+                    ["Splice scoring", "re-score only windows touched by an attack and splice them into normal dump6 scores (tested equal)."],
+                    ["Alarm event", "consecutive crossings above *τ* merged across gaps under 1 s. Reported per hour on normal dump6 and idle dump7."],
+                    ["Hit and delay", "an event overlapping an attack or starting within 2 s after it ends. Delay is first alarm minus attack start."],
+                    ["Slot bootstrap and Holm", "resample shared 40 s attack slots 10 000 times for a 95% CI, then adjust across the three RQ1 tests."],
+                    ["Gain is real rule", "a placement beats D2 only if the slot CI excludes 0 and the mean gain exceeds seed spread."]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "foot": "Respellings use CAPITALS for stressed syllables. Every symbol here matches Sheets 1, 2 and 4."
+    }
+  ]
+}

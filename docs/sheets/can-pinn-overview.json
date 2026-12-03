@@ -1,0 +1,548 @@
+{
+  "name": "can-pinn-overview",
+  "title": "CAN IDS Physics Placement: End-to-End Methodology Overview",
+  "caption": "Planned 18-step pipeline comparing five CAN intrusion detectors (physics-only, data-only Conv1D autoencoder, physics inputs, physics training penalty, and fused score) on X-CANIDS real-car data at one frozen normal-driving budget.",
+  "page": "a4-landscape",
+  "writing": {
+    "forbid_dashes": true,
+    "banned_words": [
+      "delve", "moreover", "furthermore", "underscore", "leverage", "utilize",
+      "seamless", "robust", "comprehensive", "pivotal", "transformative",
+      "tapestry", "synergy", "supervisor", "committee"
+    ],
+    "max_title_words": 5
+  },
+  "elements": [
+    {
+      "type": "box",
+      "id": "hdr",
+      "x": 46,
+      "y": 12,
+      "w": 1108,
+      "h": 64,
+      "tone": "peach",
+      "title": "Research question and current status",
+      "size": 11.5,
+      "lines": [
+        "Does explicit vehicle physics improve an autoencoder CAN detector at one fixed false-alarm budget, and where should it enter (inputs, penalty, fused score)?",
+        "Data inventory checked (133 files, 5 ms grid); detector code, relation fits, training and test runs are planned settings, not yet executed."
+      ]
+    },
+    {
+      "type": "group",
+      "id": "g1",
+      "x": 46,
+      "y": 98,
+      "w": 1108,
+      "h": 114,
+      "tab": "1 · Data and physics gate"
+    },
+    {
+      "type": "group",
+      "id": "g2",
+      "x": 46,
+      "y": 244,
+      "w": 360,
+      "h": 312,
+      "tab": "2 · Attack sets (planned)"
+    },
+    {
+      "type": "group",
+      "id": "g3",
+      "x": 422,
+      "y": 244,
+      "w": 732,
+      "h": 312,
+      "tab": "3 · Detectors"
+    },
+    {
+      "type": "group",
+      "id": "g4",
+      "x": 46,
+      "y": 588,
+      "w": 1108,
+      "h": 236,
+      "tab": "4 · Test (planned)"
+    },
+    {
+      "type": "row",
+      "y": 120,
+      "h": 76,
+      "x0": 60,
+      "x1": 996,
+      "gap": 14,
+      "items": [
+        {
+          "type": "box",
+          "id": "data",
+          "w": 176,
+          "tone": "peach",
+          "number": 1,
+          "title": "X-CANIDS",
+          "size": 11.5,
+          "lines": [
+            "2017 Sonata, 688 signals",
+            "7 normal, 126 attack, 5 ms"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "split",
+          "w": 192,
+          "tone": "peach",
+          "number": 2,
+          "title": "Split data",
+          "size": 11.5,
+          "lines": [
+            "train 1 to 4, val 5 (22.3 m)",
+            "test 6 (32.7 m), idle 7"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "guards",
+          "w": 176,
+          "tone": "cyan",
+          "number": 3,
+          "title": "Code guards",
+          "size": 11.5,
+          "lines": [
+            "dump6 blocked until test",
+            "needs frozen git tag"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "fit",
+          "w": 178,
+          "tone": "purple",
+          "number": 4,
+          "title": "Fit R1 to R5",
+          "size": 11.5,
+          "lines": [
+            "least squares, ≥ 5 km/h",
+            "masks: yaw limit, shifts"
+          ]
+        },
+        {
+          "type": "diamond",
+          "id": "gate",
+          "w": 158,
+          "title": "Hold?",
+          "lines": [
+            "val R^{2} ≥ 0.8"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "box",
+      "id": "stop",
+      "x": 1028,
+      "y": 135,
+      "w": 112,
+      "h": 46,
+      "tone": "red",
+      "title": "Stop or drop",
+      "size": 11.5,
+      "lines": [
+        "if none kept"
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "gate.right",
+      "to": "stop.left",
+      "label": "NO"
+    },
+    {
+      "type": "box",
+      "id": "slots",
+      "x": 62,
+      "y": 268,
+      "w": 328,
+      "h": 78,
+      "tone": "peach",
+      "number": 5,
+      "title": "Draw attack slots",
+      "size": 11.5,
+      "lines": [
+        "10 s edits, ≥ 30 s gap, seed 20261130",
+        "≥ 5 km/h, same slots for all 55 sets"
+      ]
+    },
+    {
+      "type": "box",
+      "id": "single",
+      "x": 62,
+      "y": 364,
+      "w": 328,
+      "h": 78,
+      "tone": "peach",
+      "number": 6,
+      "title": "Single and wheel edits",
+      "size": 11.5,
+      "lines": [
+        "offset, drift, freeze, replay (ext.)",
+        "3, 10, 30 × noise; 6 targets + 4 wheels"
+      ]
+    },
+    {
+      "type": "box",
+      "id": "groupatk",
+      "x": 62,
+      "y": 460,
+      "w": 328,
+      "h": 78,
+      "tone": "peach",
+      "number": 7,
+      "title": "Group edits (RQ4)",
+      "size": 11.5,
+      "lines": [
+        "full group scale *f* (lat accel × *f*^{2})",
+        "partial skips VS_TCU; *f* 1.02 to 1.10"
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "slots.bottom",
+      "to": "single.top"
+    },
+    {
+      "type": "arrow",
+      "from": "single.bottom",
+      "to": "groupatk.top"
+    },
+    {
+      "type": "arrow",
+      "from": "split.bottom",
+      "to": "slots.top@0.75",
+      "via_y": 228,
+      "label": "dump6 specs",
+      "label_at": [274, 224],
+      "label_anchor": "end"
+    },
+    {
+      "type": "box",
+      "id": "win",
+      "x": 438,
+      "y": 264,
+      "w": 228,
+      "h": 86,
+      "tone": "blue",
+      "number": 8,
+      "title": "Windows and scale",
+      "size": 11.5,
+      "lines": [
+        "1 s trailing, 20 ms step (50 × ~14)",
+        "69 858 train; train mean/std/MAD"
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "dets",
+      "x": 682,
+      "y": 264,
+      "w": 456,
+      "h": 86,
+      "tone": "blue",
+      "number": 9,
+      "title": "Five detectors, same inputs",
+      "cell_arrows": false,
+      "cell_gap": 8,
+      "cells": [
+        {"title": "D1", "line": "phys only"},
+        {"title": "D2", "line": "Conv1D AE"},
+        {"title": "D3", "line": "+ phys in"},
+        {"title": "D4", "line": "+ phys loss"},
+        {"title": "D5", "line": "D1, D2 max"}
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "win.right",
+      "to": "dets.left"
+    },
+    {
+      "type": "arrow",
+      "from": "gate.bottom",
+      "to": "win.top@0.92",
+      "via_y": 228,
+      "label": "YES: kept relations",
+      "label_at": [780, 224],
+      "label_anchor": "end"
+    },
+    {
+      "type": "row",
+      "y": 380,
+      "h": 70,
+      "x0": 438,
+      "x1": 1138,
+      "gap": 18,
+      "items": [
+        {
+          "type": "box",
+          "id": "lam",
+          "tone": "purple",
+          "number": 10,
+          "title": "Select D4 penalty",
+          "size": 11.5,
+          "lines": [
+            "penalty *λ* in 0.1, 0.3, 1, 3 on dump5",
+            "largest within 10% of D2 error"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "train",
+          "tone": "green",
+          "number": 11,
+          "title": "Train D2 to D4",
+          "size": 11.5,
+          "lines": [
+            "Adam on 1 to 4, ramp *λ* (20%)",
+            "stop on dump5 (patience 10)"
+          ]
+        },
+        {
+          "type": "diamond",
+          "id": "seeds",
+          "w": 178,
+          "title": "All seeds done?",
+          "lines": [
+            "5 seeds (0 to 4)"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "dets.bottom@0.2",
+      "to": "lam.top@0.7"
+    },
+    {
+      "type": "arrow",
+      "from": "seeds.top",
+      "to": "train.top",
+      "via_y": 368,
+      "style": "loop",
+      "label": "NO: next seed",
+      "label_at": [970, 365],
+      "label_anchor": "end"
+    },
+    {
+      "type": "box",
+      "id": "d1d5",
+      "x": 438,
+      "y": 472,
+      "w": 340,
+      "h": 70,
+      "tone": "cyan",
+      "number": 12,
+      "title": "Compute D1 and D5",
+      "size": 11.5,
+      "lines": [
+        "D1: 1 s max MAD-scaled residual",
+        "D5: max of D1, D2 threshold ratios"
+      ]
+    },
+    {
+      "type": "box",
+      "id": "thr",
+      "x": 798,
+      "y": 472,
+      "w": 340,
+      "h": 70,
+      "tone": "cyan",
+      "number": 13,
+      "title": "Freeze thresholds",
+      "size": 11.5,
+      "lines": [
+        "99.9th pct on normal dump5 per seed",
+        "commit & tag thresholds-frozen"
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "seeds.bottom",
+      "to": "d1d5.top@0.85",
+      "via_y": 459,
+      "label": "YES",
+      "label_at": [1038, 456],
+      "label_anchor": "end"
+    },
+    {
+      "type": "arrow",
+      "from": "d1d5.right",
+      "to": "thr.left"
+    },
+    {
+      "type": "row",
+      "y": 608,
+      "h": 72,
+      "x0": 62,
+      "x1": 1138,
+      "gap": 24,
+      "items": [
+        {
+          "type": "box",
+          "id": "score",
+          "tone": "gray",
+          "number": 14,
+          "title": "Score test data",
+          "size": 11.5,
+          "lines": [
+            "splice attacked dump6 windows",
+            "normal dump6 and idle dump7"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "metrics",
+          "tone": "gray",
+          "number": 15,
+          "title": "Events and metrics",
+          "size": 11.5,
+          "lines": [
+            "merge gaps < 1 s, 2 s grace = hit",
+            "detection, delay, AUROC, false alarms/h"
+          ]
+        },
+        {
+          "type": "diamond",
+          "id": "gain",
+          "w": 208,
+          "title": "Gain is real?",
+          "lines": [
+            "CI ≠ 0, > seed SD"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "place",
+          "tone": "purple",
+          "number": 16,
+          "title": "Placement and limits",
+          "size": 11.5,
+          "lines": [
+            "D3, D4, D5 vs D2 (Holm)",
+            "D1 vs best (RQ3); group (RQ4)"
+          ],
+          "no_arrow_in": true
+        }
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "gain.right",
+      "to": "place.left",
+      "label": "YES",
+      "label_at": "middle"
+    },
+    {
+      "type": "arrow",
+      "from": "groupatk.bottom",
+      "to": "score.top@0.75",
+      "via_y": 570,
+      "label": "55 attack specs",
+      "label_at": [224, 566],
+      "label_anchor": "end"
+    },
+    {
+      "type": "arrow",
+      "from": "thr.bottom",
+      "to": "score.top@0.9",
+      "via_y": 570,
+      "label": "frozen thresholds",
+      "label_at": [620, 566],
+      "label_anchor": "end"
+    },
+    {
+      "type": "box",
+      "id": "side",
+      "x": 62,
+      "y": 706,
+      "w": 360,
+      "h": 54,
+      "tone": "cyan",
+      "number": 17,
+      "title": "Side check (extension)",
+      "size": 11.5,
+      "lines": [
+        "built-in dump6 attacks (480 to 1440 s), separate table"
+      ]
+    },
+    {
+      "type": "box",
+      "id": "nogain",
+      "x": 456,
+      "y": 706,
+      "w": 280,
+      "h": 54,
+      "tone": "red",
+      "title": "No gain found",
+      "size": 11.5,
+      "lines": [
+        "reported as a valid finding, not hidden"
+      ]
+    },
+    {
+      "type": "box",
+      "id": "paper",
+      "x": 768,
+      "y": 706,
+      "w": 370,
+      "h": 102,
+      "tone": "orange",
+      "number": 18,
+      "title": "Paper, code and package",
+      "thick": true,
+      "size": 11.5,
+      "lines": [
+        "tables 1 to 6, evidence on where physics helps",
+        "and which attacks evade all physics detectors;",
+        "release code, split, relations, thresholds, log"
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "score.bottom",
+      "to": "side.top@0.4",
+      "style": "dashed"
+    },
+    {
+      "type": "arrow",
+      "from": "gain.bottom",
+      "to": "nogain.top@0.85",
+      "via_y": 694,
+      "label": "NO",
+      "label_at": [702, 690],
+      "label_anchor": "end"
+    },
+    {
+      "type": "arrow",
+      "from": "place.bottom",
+      "to": "paper.top@0.72"
+    },
+    {
+      "type": "arrow",
+      "from": "nogain.bottom",
+      "to": "paper.left@0.65",
+      "via_y": 778
+    },
+    {
+      "type": "arrow",
+      "from": "side.bottom",
+      "to": "paper.left@0.85",
+      "via_y": 796,
+      "style": "dashed"
+    },
+    {
+      "type": "label",
+      "text": "Status 2026-12-03: data and inventory checked; steps 2 to 18 are planned settings, not yet executed.",
+      "x": 1154,
+      "y": 836,
+      "anchor": "end"
+    }
+  ]
+}

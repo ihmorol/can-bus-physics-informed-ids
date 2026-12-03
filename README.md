@@ -111,6 +111,7 @@ Each task points to its work package (WP) in [implementation_plan.md](implementa
 | [project_proposal.md](project_proposal.md) | **Understanding the project:** motivation, related work, gap, research questions, scope, data, method, evaluation, sources, and what we may and may not claim. |
 | [proposal/proposal_v3.md](proposal/proposal_v3.md) | The 2–3 page proposal for Stage 2 (a short version of the file above). |
 | [proposal/figures/methodology_flowchart.pdf](proposal/figures/methodology_flowchart.pdf) | The method on one page. Also `.svg`, `.html`, `-preview.png`, and the `.json` spec (built with the `methodology-flowchart` skill). |
+| [docs/sheets/](docs/sheets/) | Printable A4 method explainer sheets built with `method-sheets` and `methodology-flowchart`: [overview](docs/sheets/can-pinn-overview.pdf) (18 steps), [equations & values](docs/sheets/can-pinn-equations.pdf) (2 pages), [words & symbols](docs/sheets/can-pinn-terms.pdf) (1 page), and [examiner Q&A](docs/sheets/can-pinn-answers.pdf) (2 pages), with `.html`, `.png` and `.json` specs. |
 | [literature_review.md](literature_review.md) | The Stage 2 literature review, built from full-text reading. |
 | [glossary.md](glossary.md) | Plain explanations of every technical term. |
 | [decisions.md](decisions.md) | Log of every data finding and every changed choice, with reasons. |

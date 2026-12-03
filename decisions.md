@@ -169,3 +169,17 @@ References are unchanged: the current register is `research/literature_tracker.m
 **Removed (still in Git history):** `implementation_guide.md` (superseded by the plan); `research/screening/stream_notes/` (their shortlists and rankings were superseded by the gap analysis; their exact search-log tables were copied into Appendix B of `research/screening/literature_screening_record.md`).
 
 **Data location.** This workspace has no `data/` folder; the 2026-11-16 copy is on another drive. WP1 copies it here.
+
+## 2026-12-03: Method explainer sheets generated
+
+**Sheets (`docs/sheets/`).** Generated the four printable A4 explainer sheets using `method-sheets` and `methodology-flowchart`:
+- `can-pinn-overview.{pdf,svg,html,png,json}`: 18-step end-to-end overview flowchart (24 shapes, 26 arrows, 4 groups; all layout checks pass).
+- `can-pinn-equations.{pdf,html,png,json}`: 2-page equations, fixed/planned values, direct answers and glossary (page 1: 61% height, page 2: 71%).
+- `can-pinn-terms.{pdf,html,png,json}`: 1-page reading-aloud guide (symbols, names, plain terms; 74% height).
+- `can-pinn-answers.{pdf,html,png,json}`: 2-page examiner Q&A keyed to overview boxes 1 to 18 with evidence lines, a pilot detection plot (`src/scratch/pilot_feasibility.py`), and a prior-work placement table (page 1: 71%, page 2: 77%).
+
+**Checks run during generation.**
+- Verified `results/inventory.csv` totals (`133` files = `7` normal + `126` attack; `1 397 929` train rows / `116.49 min`, `171.46 min` driving total, exact `5.0 ms` grid, `0` NaNs in `results/signal_check.csv`).
+- Recomputed exact planned window count (`69 858` 1 s windows at 0.1 s stride, `0.196 GB` float32 for `50 × 14`), core attack set count (`36 + 6 + 7 + 3 + 3 = 55`), and single-set CI half-width (`1.96 × √(0.2/45) = ±0.1307`).
+- Re-ran `src/scratch/pilot_feasibility.py` (`dump1`/`dump2` only): reproduced `1.741 km/h` threshold, `0.0410%` normal `dump2` exceedance, and `0/30, 1/30, 30/30, 30/30` (offset) / `1/30, 0/30, 28/30, 30/30` (drift) / `30/30` (freeze).
+- Note: `data/signal/` (133 parquet files) is present in this workspace (`results/inventory.csv` matches); no detector code (`src/canids/`), relation fitting, training, or `dump6` scoring has run yet.
