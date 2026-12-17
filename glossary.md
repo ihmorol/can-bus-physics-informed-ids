@@ -11,6 +11,29 @@ One short paragraph per term: what it is, and what you need to know for our work
 | Steps 6 to 9 (attacks and detectors) | signal tampering, window, rescaling, reconstruction error, loss and penalty, trainable parameters, seed |
 | Steps 10 to 13 (results) | percentile, alarm event, AUROC, detection delay, precision, median/IQR, spread across seeds, paired bootstrap, baseline, distribution shift, sensitivity check |
 | Writing the paper | novelty, preprint/peer review, replication, PI-LSTM |
+| **Any time you meet a code like D3, R2, P11, N13 or WP5** | Section 0 below |
+
+---
+
+## 0. Codes and labels used in our documents
+
+Our files use short codes to save space. This table says what each kind means.
+
+| Code | Meaning | Example |
+|---|---|---|
+| D1 to D5 | The five detectors. D1 physics only; D2 autoencoder, no physics; D3 D2 + physics as inputs; D4 D2 + physics as a training penalty; D5 D1 and D2 fused | "D3 vs D2" asks whether physics inputs help |
+| R1 to R5 (R6) | The physical relations (section 3). R6 is an optional extra | R3: turning rate vs rear-wheel speed difference |
+| RQ1 to RQ4 | The four research questions (`project_proposal.md` §7) | RQ3: is physics alone enough? |
+| Gap A, B, C | What is new in our project: A where physics goes; B hand-written car physics in a learned detector on public real-car data; C an attacker who keeps the physics consistent on recorded data | |
+| G1 to G5, C1 to C7, M1 | Labels in the gap analysis for the gaps and claims we checked against the papers | "G2 falls" = that gap already exists in a paper |
+| C-1 to C-9, P1 to P15 | Labels in the full-text review (14 Dec): C = a statement about a paper we checked, P = a problem in our plan | P11 = the scoring problem, decided 15 Dec |
+| [1], [8], N11 … | Paper numbers in the source register (`research/literature_tracker.md`). [1] is X-CANIDS, our dataset paper | N11 = PIWAD |
+| dump1 to dump7 | The seven normal recordings of the dataset. 1 to 4 train, 5 validation, 6 test, 7 idle | |
+| WP0 to WP11 | Work packages in `implementation_plan.md` §5: the steps of the build | WP2 = fit the physics and pass the gate |
+| T2.4, I7 … | Tasks inside a work package (T) and information items in WP0 (I) | |
+| σ_s | A signal's short-term noise: how much it normally wiggles within one second. Attack sizes are 3, 10 and 30 × σ_s | |
+| τ (tau) | A detector's alarm threshold | |
+| λ (lambda) | How much D4's physics penalty counts during training | |
 
 ---
 
@@ -94,7 +117,11 @@ One short paragraph per term: what it is, and what you need to know for our work
 
 **Reconstruction error.** How different the rebuilt output is from the input. Small for normal data, large for unusual data. It is the alarm score for D2 to D4.
 
-**LSTM, BiLSTM, CNN (recurrent and convolutional networks).** Network types used in other papers: LSTM/BiLSTM are built for sequences over time, CNN for local patterns. We use a small 1D convolutional (CNN) autoencoder: the X-CANIDS authors found a plain fully connected one clearly worse, and a recurrent one is slower on a laptop CPU (an optional extension).
+**Worst-signal score (per-channel maximum).** How D2 to D4 turn errors into one number. Each signal's rebuild error is divided by its usual error on normal training data, and the alarm score is the largest of these ratios. Averaging over all ~17 signals instead would hide an attack on one signal (its error would count only 1/17), while the physics detector D1 already uses its single worst relation. X-CANIDS and CANShield score the same way.
+
+**Context signals.** Three extra inputs to D2 to D4 that no attack ever edits: steering angle (`SAS_Angle`), throttle position (`TPS`) and brake pedal (`BRAKE_ACT`). They come from messages the consistent attacker does not control, so the autoencoder has something honest to compare against. Without them its miss of the consistent attack would be built into the design.
+
+**LSTM, BiLSTM, CNN (recurrent and convolutional networks).** Network types used in other papers: LSTM/BiLSTM are built for sequences over time, CNN for local patterns. A GRU is a smaller, faster relative of the LSTM. We use a small 1D convolutional (CNN) autoencoder because a recurrent one is slower on a laptop CPU. The X-CANIDS authors found a BiLSTM best and their own 1D convolutional and fully connected versions weakest. We decided (15 Dec) not to test ours against a GRU first, and the paper states this as a limitation.
 
 **Loss and penalty (λ).** The loss is the number training tries to make small (here, reconstruction error). D4 adds a physics penalty: extra loss when the rebuilt signals break the kept relations. λ (lambda) sets how much the penalty counts; we try 0.1, 0.3, 1 and 3 and take the largest whose validation reconstruction error stays within 10% of D2's. D4 is still scored by reconstruction error only, so any gain comes from the training penalty alone.
 
@@ -123,6 +150,8 @@ One short paragraph per term: what it is, and what you need to know for our work
 **Median, IQR and median absolute deviation.** Ways to describe typical values and spread that are not thrown off by rare spikes. Median: the middle value. IQR: the range covering the middle 50% of values. Median absolute deviation: the typical distance from the median.
 
 **Spread across seeds.** How much results change between training runs. Treat a difference between detectors as real only if it is bigger than this spread and passes the paired bootstrap test.
+
+**Holm's correction.** When you make several comparisons, one can look significant by luck. Holm's method makes the bar stricter for each extra comparison. We use it for the three RQ1 comparisons (D3, D4, D5 each vs D2).
 
 **Paired bootstrap.** All detectors see exactly the same attack instances, so we can compare them instance by instance. Resampling the instances many times gives a 95% interval for the difference in detection rate. If the interval excludes zero, the difference is unlikely to be luck.
 

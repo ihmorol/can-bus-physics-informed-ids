@@ -1,0 +1,334 @@
+{
+  "name": "can-pinn-detail-4-test",
+  "title": "Phase 4: thresholds, test and analysis",
+  "page": "a4-landscape",
+  "writing": {
+    "forbid_dashes": true,
+    "banned_words": [
+      "delve",
+      "moreover",
+      "furthermore",
+      "underscore",
+      "leverage",
+      "utilize",
+      "seamless",
+      "robust",
+      "comprehensive",
+      "pivotal",
+      "transformative",
+      "tapestry",
+      "synergy",
+      "supervisor",
+      "committee"
+    ],
+    "max_title_words": 5
+  },
+  "caption": "Phase 4 freezes one threshold per detector and seed on normal validation data, scores the held-out recording once, and answers the research questions with rules fixed before any result.",
+  "elements": [
+    {
+      "type": "box",
+      "id": "hdr",
+      "x": 46,
+      "y": 16,
+      "w": 1108,
+      "h": 76,
+      "tone": "peach",
+      "title": "Phase 4: thresholds and test",
+      "size": 12,
+      "lines": [
+        "Freeze one threshold per detector and seed on dump5, commit and tag it, then score dump6 once with rules fixed in advance.",
+        "Primary outcome: detection of an attack instance; the pooled single-signal contrast decides RQ1 and RQ2."
+      ]
+    },
+    {
+      "type": "group",
+      "id": "ga",
+      "x": 46,
+      "y": 124,
+      "w": 1108,
+      "h": 114,
+      "tab": "Freeze before test"
+    },
+    {
+      "type": "row",
+      "y": 146,
+      "h": 76,
+      "x0": 66,
+      "x1": 1134,
+      "gap": 24,
+      "items": [
+        {
+          "type": "box",
+          "id": "val",
+          "tone": "cyan",
+          "title": "Score dump5",
+          "size": 12,
+          "lines": [
+            "all five detectors, every seed",
+            "normal driving only"
+          ],
+          "number": 1
+        },
+        {
+          "type": "box",
+          "id": "thr",
+          "tone": "cyan",
+          "title": "Thresholds",
+          "size": 12,
+          "lines": [
+            "99.9th pct per detector and seed",
+            "D5 on its own fused score"
+          ],
+          "number": 2
+        },
+        {
+          "type": "diamond",
+          "id": "tag",
+          "w": 200,
+          "title": "Tagged in Git?",
+          "lines": [
+            "thresholds-frozen"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "refuse",
+          "tone": "red",
+          "title": "Test refused",
+          "size": 12,
+          "lines": [
+            "leakage guard stops dump6"
+          ],
+          "no_arrow_in": true,
+          "w": 170,
+          "h": 60
+        }
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "tag.right",
+      "to": "refuse.left",
+      "label": "NO",
+      "label_at": "middle",
+      "label_side": "above"
+    },
+    {
+      "type": "group",
+      "id": "gb",
+      "x": 46,
+      "y": 274,
+      "w": 1108,
+      "h": 114,
+      "tab": "Score the test once"
+    },
+    {
+      "type": "row",
+      "y": 296,
+      "h": 76,
+      "x0": 66,
+      "x1": 1134,
+      "gap": 24,
+      "items": [
+        {
+          "type": "box",
+          "id": "score",
+          "tone": "gray",
+          "title": "Score test data",
+          "size": 12,
+          "lines": [
+            "normal dump6 once, idle dump7",
+            "attack sets by splicing windows"
+          ],
+          "number": 3
+        },
+        {
+          "type": "box",
+          "id": "events",
+          "tone": "gray",
+          "title": "Alarm events",
+          "size": 12,
+          "lines": [
+            "merge gaps < 1 s",
+            "hit if within 2 s after an attack"
+          ],
+          "number": 4
+        },
+        {
+          "type": "box",
+          "id": "metrics",
+          "tone": "gray",
+          "title": "Metrics",
+          "size": 12,
+          "lines": [
+            "detection, delay, AUROC",
+            "false alarms/h, chance-hit rate"
+          ],
+          "number": 5
+        }
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "tag.bottom",
+      "to": "score.top@0.85",
+      "via_y": 256,
+      "label": "YES",
+      "label_at": [
+        850,
+        252
+      ],
+      "label_anchor": "start"
+    },
+    {
+      "type": "group",
+      "id": "gc",
+      "x": 46,
+      "y": 424,
+      "w": 1108,
+      "h": 292,
+      "tab": "Decide with fixed rules"
+    },
+    {
+      "type": "row",
+      "y": 446,
+      "h": 76,
+      "x0": 66,
+      "x1": 1134,
+      "gap": 24,
+      "items": [
+        {
+          "type": "box",
+          "id": "pool",
+          "tone": "purple",
+          "title": "Primary pool",
+          "size": 12,
+          "lines": [
+            "offset, drift, freeze on targets",
+            "that kept a relation; seed mean"
+          ],
+          "number": 6
+        },
+        {
+          "type": "box",
+          "id": "contr",
+          "tone": "purple",
+          "title": "Paired contrasts",
+          "size": 12,
+          "lines": [
+            "D3, D4, D5 minus D2 (RQ1, RQ2)",
+            "D1 vs D5 (RQ3)"
+          ],
+          "number": 7
+        },
+        {
+          "type": "box",
+          "id": "boot",
+          "tone": "purple",
+          "title": "Cluster bootstrap",
+          "size": 12,
+          "lines": [
+            "10 000 resamples of attack slots",
+            "Holm across three contrasts"
+          ],
+          "number": 8
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "y": 552,
+      "h": 76,
+      "x0": 66,
+      "x1": 1134,
+      "gap": 24,
+      "items": [
+        {
+          "type": "diamond",
+          "id": "gain",
+          "w": 220,
+          "title": "Gain is real?",
+          "lines": [
+            "CI ≠ 0, > seed SD"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "answer",
+          "tone": "purple",
+          "title": "Answer RQ1 to RQ4",
+          "size": 12,
+          "lines": [
+            "by shape, size, target; group attacks",
+            "largest *f* under each threshold"
+          ],
+          "number": 9
+        },
+        {
+          "type": "box",
+          "id": "report",
+          "tone": "orange",
+          "title": "Analysis and tables",
+          "size": 12,
+          "lines": [
+            "tables and figures 1 to 6",
+            "each sentence cites a table row"
+          ],
+          "number": 10,
+          "thick": true
+        }
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "boot.bottom",
+      "to": "gain.top",
+      "via_y": 537
+    },
+    {
+      "type": "box",
+      "id": "nogain",
+      "tone": "red",
+      "title": "No gain found",
+      "size": 12,
+      "lines": [
+        "reported as a valid result"
+      ],
+      "x": 66,
+      "y": 650,
+      "w": 220,
+      "h": 46
+    },
+    {
+      "type": "arrow",
+      "from": "gain.bottom",
+      "to": "nogain.top",
+      "label": "NO",
+      "label_at": [
+        184,
+        644
+      ],
+      "label_anchor": "start"
+    },
+    {
+      "type": "arrow",
+      "from": "nogain.right",
+      "to": "report.bottom@0.3"
+    },
+    {
+      "type": "box",
+      "id": "note",
+      "x": 46,
+      "y": 742,
+      "w": 1108,
+      "h": 76,
+      "tone": "gray",
+      "title": "Extensions, after the analysis",
+      "size": 12,
+      "lines": [
+        "The dataset's own dump6 attacks (480 to 1440 s), replay, R6 steering vs yaw, a CUSUM version of D1, rotating the test recording.",
+        "Sensitivity checks one at a time: thresholds at 99.5 and 99.95 pct, windows of 0.5 s and 2 s, one relation dropped from D1."
+      ]
+    }
+  ]
+}

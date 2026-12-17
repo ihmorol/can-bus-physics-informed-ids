@@ -183,3 +183,54 @@ References are unchanged: the current register is `research/literature_tracker.m
 - Recomputed exact planned window count (`69 858` 1 s windows at 0.1 s stride, `0.196 GB` float32 for `50 × 14`), core attack set count (`36 + 6 + 7 + 3 + 3 = 55`), and single-set CI half-width (`1.96 × √(0.2/45) = ±0.1307`).
 - Re-ran `src/scratch/pilot_feasibility.py` (`dump1`/`dump2` only): reproduced `1.741 km/h` threshold, `0.0410%` normal `dump2` exceedance, and `0/30, 1/30, 30/30, 30/30` (offset) / `1/30, 0/30, 28/30, 30/30` (drift) / `30/30` (freeze).
 - Note: `data/signal/` (133 parquet files) is present in this workspace (`results/inventory.csv` matches); no detector code (`src/canids/`), relation fitting, training, or `dump6` scoring has run yet.
+
+## 2026-12-14: Full-text review; plan fixes; open decisions
+
+**Trigger.** Request to pull every change from GitHub, re-read the papers in full, analyse the research, clear out problems, and build the methodology diagrams and sheets in the layout of our other research projects. Full report: `research/full_text_review_2026-12-14.md`.
+
+**What was done.** Confirmed all eight PRs merged and local `main` = `origin/main`. Re-downloaded the open-access papers (23 PDFs + DBC; N14's arXiv file was re-rendered, new checksum, same theorem numbers). Read 15 papers in full and four more for the passages we cite. Computed the attack-size unit σ_s for every target on dump1–4 and looked up every DBC step. dump6 was not opened.
+
+**Corrections to what we said about sources** (all made in the documents that carry them):
+- [1] Fig. 6: the BiLSTM autoencoder had the lowest validation error; the fully connected and **1D convolutional** ones had the highest (Conv1D highest). We had cited [1] for "fully connected weakest" to justify Conv1D. The 2026-11-30 entry above (item 4) rested on that reading.
+- [8] the LSTM baseline was also run on 13 real traces, where it came close to CADD (AUC 0.87–0.88 vs 0.90–0.92); the collapse is in CarSim. The 2026-11-23 entry above said "only in simulation". CADD's FPR < 0.5% needs a 50-sample alarm filter.
+- [3] uses 10 decoded signals (17 input features) from about 6.5 minutes of one drive.
+- N2 locator: Tables 3–5, not Table 2; its correlation is one r per whole log.
+- N11 Table VI already compares no physics (0.754), physics inputs only (0.824), physics only (0.912) and a fusion (0.928). Gap A narrowed: the new part is the loss-only arm and a label-free score fusion at one normal-data budget.
+- RQ4 expectation: a full-group attack evades D1 by construction; D2–D5 only if every channel they see is edited consistently (N11 Table XIII).
+
+**Plan changes applied (all before any fitting, training or test scoring):**
+1. σ_s = max(1.4826 × MAD of signal − centred 1 s moving mean, DBC step). Without the floor `TEMP_ENG` has σ_s = 0 and its attacks are empty.
+2. Every edited value is rounded to the signal's DBC step, then clipped.
+3. If R2 keeps a slope term, the group attack leaves the gravity part of `LONG_ACCEL` unscaled.
+4. D1 is read at window end times (every 0.1 s).
+5. dump7 false alarms reported for D2–D4 only (D1 is masked there); chance-hit rate reported next to every detection rate.
+6. Holm's correction applied through Holm-adjusted bootstrap p-values.
+7. WP0 item I1 answered from [1] Table II (10 ms and 20 ms periods); still to confirm on dump1.
+
+**Open: to decide before WP2** (review §6, with recommendations): D2–D4 score (per-channel maximum as in [1], [4], N12); primary percentile (99.9 kept with intervals, or 99.5); RQ3 comparator (D1 vs D5); D2 context channels (`SAS_Angle`, `TPS`, `BRAKE_ACT`); a dump5 check of Conv1D against a small GRU.
+
+**Documents.** New `docs/methodology/` (index, Mermaid flowcharts, one-page methodology, overview, detector architecture, four detailed phase pages, and the explainer sheets moved here from `docs/sheets/`). README status updated.
+
+## 2026-12-15: The open choices decided; explainer video in the README
+
+**Trigger.** Request to put the explainer video in the README, say what the next stage is, ask a questionnaire on the open choices and fix the gaps. The team answered eight questions. All answers come before any relation fitting, training or test scoring.
+
+**The five choices left open by the full-text review (§6):**
+1. **D2 to D4 score (P11): worst signal.** Each input channel's window error is divided by its limit (mean + 3 SD of its window error on training data) and the score is the largest ratio, as in [1] Eqs. 6–7, [4] and N12. Window MSE is kept as a secondary score. D3's residual channels are rebuilt but not scored, so physics reaches D3's score only through its inputs (our choice, same reason D4 is scored by reconstruction only).
+2. **Primary budget (P4): the 99.9th percentile of dump5 is kept**, with the block-bootstrap interval of τ and of realised false alarms per hour reported. The 99.5th stays a sensitivity check.
+3. **RQ3 comparator (P3): D1 vs D5.** "Best of D2–D5" is dropped because it would be chosen after seeing results. D1 next to D2–D4 is descriptive only.
+4. **D2 inputs (P14): three context channels added**, `SAS_Angle` (SAS11), `TPS` and `BRAKE_ACT` (EMS12). They are never attacked, and the full-group attacker does not control their messages. Inputs become about 17 channels (the plan's compute estimate is updated: about 0.24 GB of training windows).
+5. **Backbone (P12): Conv1D kept without the GRU check.** This is the team's choice against the review's recommendation, to save the time. The justification is CPU cost and independence from signal order, not [1]. The paper states as a limitation that [1] found Conv1D the weakest of six layer types. A recurrent backbone stays an extension (WP10).
+
+**Three further choices:**
+6. **Framing: a comparison study.** The contribution is presented as a controlled comparison of where physics goes, with the new parts listed within what we read: the loss-only placement (D4) next to inputs (D3) and a label-free score fusion (D5) at one normal-data budget on real-car data; relation R3; the consistent attacker on recorded CAN data. D5 is not presented as "our proposed detector", because then a D5 that does not beat D1 would make the paper look weak, whereas in a comparison every result is a finding.
+7. **Gao et al. (KBS 2025) and N13 (Seyedin & Becker, ETFA 2026) are read before any code**, through the UIU library (moved from the verification queue to WP0 items I11–I12). If either already compares physics placements on CAN data, the project is repositioned as a replication before WP1.
+8. **Schedule: run the full plan.** No early cut to the minimum version. The minimum in plan §8 stays as the fallback, and I9 (ask the instructor for the dates) stays open.
+
+**Changed:** `implementation_plan.md` (§1 RQ table, §2 evidence table, compute estimate, WP0, T4.2, T5.1, T6.2, WP11, §6.2, §10), `project_proposal.md` (RQ3, D2 row, risks, FAQ), `proposal/proposal_v3.md` (risks, unread papers), `research/full_text_review_2026-12-14.md` (statuses, §6), `research/literature_tracker.md` (queue), `glossary.md` (a table of codes; worst-signal score, context signals, Holm, GRU), `README.md`, `docs/methodology/` text files. **Not yet redrawn:** the PDF and PNG figures and sheets in `docs/methodology/figures/` still show these choices as open (the answers sheet, the detector architecture and detail page 3).
+
+**Video.** The 18-minute explainer `docs/explainer-video/where-should-physics-go.mp4` is re-encoded at 720p (28 MB, from a 251 MB render) so it fits in Git, and it is linked at the top of the README with a poster frame. The render output folder `docs/explainer-video/out/` is ignored in Git. The video's status scene (S15) is dated 15 December and still lists the five choices as open.
+
+## 2026-12-17: Figures redrawn for the 15 December choices; leftover wording
+
+The text of the figure and sheet specs, `flowcharts.md` and `methodology.md` still showed the choices as open. The specs were corrected and the changed PDFs, SVGs and PNGs rebuilt (this closes the "not yet redrawn" note above). Three sentences that claimed nobody had done something now say "within what we read" or name the question. No method choice changed. The video was not re-rendered: scene S15 still lists the five choices as open, and its narration still says "nobody" in places; both are left for a later render.

@@ -33,7 +33,7 @@ The papers this project cites, as PDFs on your own machine. Updated 2026-11-30.
 | N7 | Erba et al., constrained concealment, ACSAC 2020 | N07_Erba2020_constrained-concealment.pdf | arXiv v3 | downloaded | [link](https://arxiv.org/pdf/1907.07487v3) | `10d50417e6e2` |
 | N8 | Urbina et al., ACM CCS 2016 | N08_Urbina2016_CPS-attack-detection.pdf | author copy (NIST) | downloaded | [link](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=921616) | `30b0b0dafa01` |
 | N12 | Mairaj ud din & Ahmed, arXiv 2026 (preprint) | N12_MairajUdDin2026_stealthy-CAN.pdf | arXiv v1 (preprint) | downloaded | [link](https://arxiv.org/pdf/2611.20293v1) | `e620ac3712e1` |
-| N14 | Pasqualetti, Dörfler, Bullo, IEEE TAC 2013 | N14_Pasqualetti2013_attack-detection.pdf | arXiv v2 (Part I) | downloaded | [link](https://arxiv.org/pdf/1202.6144v2) | `27d3ccda1b02` |
+| N14 | Pasqualetti, Dörfler, Bullo, IEEE TAC 2013 | N14_Pasqualetti2013_attack-detection.pdf | arXiv v2 (Part I) | downloaded | [link](https://arxiv.org/pdf/1202.6144v2) | `17792ea1bc1e` (re-rendered by arXiv; was `27d3ccda1b02` on 2026-11-30, same numbering) |
 | N9 | Rajapaksha et al., ACM Computing Surveys 2023 | — | published (sites often block scripts) | **open in a browser** (site blocks scripts) | [doi](https://doi.org/10.1145/3570954) |  |
 | [11] | Koscher et al., IEEE S&P 2010 | 11_Koscher2010_experimental-security.pdf | author copy | downloaded | [link](https://www.autosec.org/pubs/cars-oakland2010.pdf) | `ccabfebfb9d8` |
 | N10 | Checkoway et al., USENIX Security 2011 | N10_Checkoway2011_attack-surfaces.pdf | USENIX open access | downloaded | [link](https://www.usenix.org/legacy/event/sec11/tech/full_papers/Checkoway.pdf) | `635a1425d63f` |

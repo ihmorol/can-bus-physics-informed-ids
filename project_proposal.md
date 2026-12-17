@@ -33,7 +33,7 @@ Attackers who can send messages on a car's internal network can change values su
 
 - Detectors that look only at message timing or ID order cannot see an attack that keeps timing normal and changes only values [1, p.16][4][3]. Value-based detection is needed, though not sufficient for every attack type: [1]'s value-based detector is weak on suspension (average F1 0.408, p.9).
 - Explicit physics helps detection in several domains: physics raised F1 from 93.86% to 95.74% on simulated platoons [13]; a physics-loss autoencoder reached F1 94.00 vs 37.66 without it on a power grid [N5]; physics features raised USAD's PA-F1 from 0.6687 to 0.7343 in industrial control [N4].
-- But each study puts the physics in a different place, and the two that mix placements cannot separate their effects ([13] uses physics in both loss and score; so does [N5]). The closest design, in water systems [N11], puts physics in inputs, loss, score and fusion at once; its ablations (removing the physics input, varying the loss weight) change F1 by no more than its seed spread, and it argues that a training-time penalty cannot act on tampered inputs at test time.
+- But each study puts the physics in a different place, and the two that mix placements cannot separate their effects ([13] uses physics in both loss and score; so does [N5]). The closest design, in water systems [N11], compares a plain autoencoder (F1 0.754), the same with physics features as inputs (0.824), physics only (0.912) and a fusion (0.928) on one dataset, with thresholds tuned on attack labels. It has no loss-only arm: its loss weight only weights the physics input channels, and changing it moves F1 by no more than its seed spread. It argues that a training-time penalty cannot act on tampered inputs at test time.
 - On real-car CAN data, learned detectors use relations they learn from data, not explicit equations ([3] on the HCRL Hyundai log; [N13] on X-CANIDS). Learned detectors also degrade when test conditions differ from training ([1, p.11]; [8, §7.3.2]).
 - So a designer who wants to add physics to a CAN detector has no evidence on where to put it.
 
@@ -50,10 +50,10 @@ Grouped by what each line of work gives us. Read levels are in section 13.
 | [1] | X-CANIDS (IEEE TVT 2024) | BiLSTM autoencoder on 107 decoded signals of a 2017 Hyundai Sonata; threshold = 99.3rd percentile on attack-free validation dump5; F1 ≥ 0.99 for fabrication and masquerade on most streams. Published the dataset we use | No physics. Found a fully connected autoencoder worse than BiLSTM (p.7). Its train/validation/test split (dump1–4 / dump5 / dump6) is the one we adopt |
 | N1 | CANival (Veh. Commun. 2024) | Timing + signal analyzers on X-CANIDS: TPR 0.960, TNR 0.997 | No physics; numeric anchor on our dataset. Abstract and code only |
 | [4] | CANShield (IEEE IoT-J 2023) | Ensemble of CNN autoencoders on signals; thresholds capped at 0.1–1% FPR | No analytical model ("we use a data-driven approach", §IV-C). Backbone family we adopt |
-| [3] | Digital twin IDS (arXiv 2026, preprint) | LSTM learns relations among 17 powertrain signals of the public HCRL Car-Hacking Hyundai log; 3σ threshold; FPR 17.5–39.6% | Learned, not explicit, relations; no physics-only or data-only comparison |
+| [3] | Digital twin IDS (arXiv 2026, preprint) | LSTM learns relations among 10 decoded powertrain signals (17 input features) from about 6.5 min of the public HCRL Car-Hacking Hyundai log; 3σ threshold; FPR 17.5–39.6% | Learned, not explicit, relations; no physics-only or data-only comparison; one short drive split inside itself |
 | N13 | Seyedin & Becker (IEEE ETFA 2026) | Temporal graph network on X-CANIDS with a learned graph-smoothness loss | Closest learner on our dataset; learned prior, not physics. Abstract only |
 | [7] | SAID (USENIX Sec 2022) | Rejects injected commands whose predicted roll, yaw or acceleration crosses safety limits | Physics only; misses gradual injections below its limits (§3.2) |
-| [8] | CADD (RAID 2024) | Physics-structured longitudinal models with fitted coefficients; recall > 96%, FPR < 0.5%; LSTM baseline < 30.7% TPR at ~4% FPR under changing roads | No physics-informed learner; partial consistent attacker in App. C.4; cannot detect full-scale manipulation (§8.2) |
+| [8] | CADD (RAID 2024) | Physics-structured longitudinal models with fitted coefficients; recall > 96%, FPR < 0.5% with a 50-sample alarm filter (about 4% without); the LSTM baseline was close to CADD on 13 real traces (AUC 0.87–0.88 vs 0.90–0.92) but fell below 30.7% TPR at ~4% FPR when simulated roads changed | No physics-informed learner; partial consistent attacker in App. C.4; cannot detect full-scale manipulation (§8.2) |
 | N2 | Ben Othmane et al. (IEEE TDSC 2020) | Speed–RPM correlation vs k-means and HMM on a real moving van | Crude R5; no learned physics |
 | [14] | CAID (escar USA 2017, venue unconfirmed) | Proposes physical reference models; implements an autoencoder on a chip-tuned car | Physics proposed, not implemented |
 | N3 | van Wyk et al. (IEEE T-ITS 2020) | CNN, Kalman filter and CNN + Kalman hybrid on real Safety Pilot data with injected anomalies; hybrid best | Three signals, supervised CNN, F1-tuned thresholds |
@@ -80,7 +80,7 @@ Grouped by what each line of work gives us. Read levels are in section 13.
 
 **What we did not find** (22 papers in full text, 10 by abstract; bounded, not a systematic review of every database):
 
-1. **Placement (main gap).** No comparison of physics as inputs vs as a training penalty vs as a fused score, each alone, inside one detector family. Placements exist only separately, or mixed so their effects cannot be split ([13], [N5], [N11]); [N11] ablates the input and the loss weight but never tests one placement alone.
+1. **Placement (main gap).** No comparison of physics as inputs vs as a training penalty vs as a fused score, each alone, inside one detector family at one false-alarm budget. [N11] comes closest: it compares no physics, physics as inputs, physics only and a fusion (Table VI), but has no loss-only arm, its fusion also carries physics inputs, and its thresholds use attack labels. [13] and [N5] mix loss and score, so their effects cannot be split. (Narrowed 2026-12-14 after the full-text review.)
 2. **Explicit vehicle equations on public real-car CAN.** No learned detector with hand-written vehicle relations on X-CANIDS or another public real-car decoded dataset. Real-car learners use learned relations ([3], [N13]).
 3. **Consistent attacker on recorded CAN data.** No attacker that edits a whole relation group in recorded CAN data, tested against physics-only, data-only and physics-informed detectors.
 
@@ -90,14 +90,14 @@ Grouped by what each line of work gives us. Read levels are in section 13.
 
 - **RQ1 (with vs without).** At the same false-alarm budget, does any physics placement (D3, D4, D5) detect more signal-tampering attacks than the data-only detector D2?
 - **RQ2 (placement).** Which placement gains most: physics as inputs (D3), as a training penalty (D4) or as a fused score (D5), and on which attacks?
-- **RQ3 (physics only).** Does the physics-only detector D1 do as well as the best of D2 to D5?
+- **RQ3 (physics only).** Does the physics-only detector D1 do as well as D5, which adds the autoencoder on top of it? (Comparator fixed on 2026-12-15, before any result.)
 - **RQ4 (limits).** Which attacks evade every physics-using detector, and why? Tested with full-group and partial-group consistent attacks.
 
 **Expectations from the literature** (written down now so the paper can report whether they held; "no gain" is an acceptable outcome):
 
 - D1 is strong on single-signal edits of related signals ([N11]: physics-only nearly matched fusion; [8]).
 - D4 adds little, because a training penalty does not act on tampered inputs at test time ([N11]'s argument).
-- A full-group attack evades D1, D3 and D5 by construction [N14]; a partial-group attack does not [N7].
+- A full-group attack evades D1 by construction [N14]; it evades D2 to D5 only if every channel they see is edited consistently ([N11] caught a consistent attacker through channels it left alone, Table XIII). A partial-group attack does not evade D1 [N7][8].
 
 ## 8. Scope
 
@@ -161,7 +161,7 @@ Five detectors, same signals, same 1 s windows:
 | | Detector | Physics placement | Answers |
 |---|---|---|---|
 | D1 | Physics only: largest MAD-scaled residual of the kept relations, averaged over 1 s | Physics is the detector | RQ3 |
-| D2 | Data only: small 1D convolutional autoencoder, alarm on reconstruction error | None | Baseline |
+| D2 | Data only: small 1D convolutional autoencoder on about 17 signals (the physics signals, `TEMP_ENG`, and three context signals no attack edits: `SAS_Angle`, `TPS`, `BRAKE_ACT`); alarm on its worst signal's reconstruction error, each signal scaled by its normal error level, as in [1] | None | Baseline |
 | D3 | D2 with the scaled residuals added as input channels | Inputs | RQ1, RQ2 |
 | D4 | D2 with λ × physics penalty in the training loss, computed on the reconstructed signals; scored by reconstruction error only | Training penalty | RQ1, RQ2 |
 | D5 | Late fusion: max(D1 score ÷ D1 threshold, D2 score ÷ D2 threshold), with its own threshold | Fused score | RQ1, RQ2 |
@@ -178,7 +178,7 @@ Five detectors, same signals, same 1 s windows:
 | Full group | Edit every signal in the kept relations so they still hold (speeds, `N`, `LONG_ACCEL`, `YAW_RATE` × f; `LAT_ACCEL` × f²) | [N7]; [N14] theory |
 | Partial group | Full group with `VS_TCU` left untouched | [N7] §5.5; [8] App. C.4 |
 
-Sizes: Δ = 3, 10 and 30 × the target's short-term noise (training data). Full and partial group: f ∈ {1.02, 1.05, 1.10}. Targets: `WHL_SPD_FL`, `CF_Clu_Vanz`, `LONG_ACCEL`, `YAW_RATE`, `N`, and the control signal `TEMP_ENG` (no physics partner).
+Sizes: Δ = 3, 10 and 30 × the target's short-term noise (training data), never less than one DBC step; every edited value is rounded to the signal's DBC step. Full and partial group: f ∈ {1.02, 1.05, 1.10}. Targets: `WHL_SPD_FL`, `CF_Clu_Vanz`, `LONG_ACCEL`, `YAW_RATE`, `N`, and the control signal `TEMP_ENG` (no physics partner).
 
 ## 11. Evaluation
 
@@ -194,13 +194,13 @@ Sizes: Δ = 3, 10 and 30 × the target's short-term noise (training data). Full 
 | Risk | Evidence | Handling |
 |---|---|---|
 | A relation fails on this car (slopes, slip, gear changes, standstill) | [8] estimates slope, slip and mass | Masks; gate on validation; drop failures; R1 alone still allows the study |
-| The data-only baseline is weak, inflating the physics gain | [1] found a fully connected autoencoder worse (p.7) | Use a 1D convolutional autoencoder; report D2's own results in full |
+| The data-only baseline is weak, inflating the physics gain | [1] Fig. 6: BiLSTM best; fully connected and 1D convolutional autoencoders had the highest validation error. [1], [4] and [N12] score per signal and take the maximum | Score D2 to D4 by the per-signal maximum, as in [1] (decided 2026-12-15); report D2's own results in full. The 1D convolutional backbone is kept for CPU cost without a GRU check (team decision 2026-12-15), and the paper states this as a limitation |
 | Physics adds nothing, or only within noise | [N11] saw input-ablation changes within seed spread | Report it; RQ2–RQ4 still give results |
 | Attack sizes too large or too small to separate detectors | Pilot: 2 km/h offsets on one wheel caught 30/30 | Sizes in units of short-term noise, three levels, fixed before testing |
 | Edited recordings are not real attacks | Same limit as [1][3] | State it; the car does not react; no safety claims |
 | False-alarm rates differ between validation and test | Distribution shift ([1] p.11) | Report realised false alarms per hour per detector; never move thresholds |
 | One car, community DBC | [1] states this limit | No claim about other vehicles |
-| An unread paper already did the placement comparison on CAN | Gao et al. (KBS 2025) and [N13] not read in full | Read both before Stage 4; if so, reposition as a replication |
+| An unread paper already did the placement comparison on CAN | Gao et al. (KBS 2025) and [N13] not read in full | Read both in WP0, before any code (decided 2026-12-15); if so, reposition as a replication |
 
 ## 13. Sources and how far each was read
 
@@ -257,7 +257,7 @@ Reserve list (cite only if a sentence needs it) and removed sources: [research/l
 - **Isn't the physics-only baseline new?** No. CADD [8], van Wyk [N3] and PIWAD [N11] already compare physics-only and learned detectors. We include D1 because RQ3 needs it.
 - **Is the normal-data threshold new?** No. X-CANIDS [1] itself sets its threshold on attack-free dump5. We use it so all five detectors are compared at one budget.
 - **Is this a PINN?** Not in the strict sense. D4 borrows the PINN idea of a physics penalty in the loss.
-- **Why an autoencoder and not a BiLSTM?** CPU budget. [1] found the fully connected version weakest, so we use a 1D convolutional one, the family of [4].
+- **Why an autoencoder and not a BiLSTM?** CPU budget. [1]'s BiLSTM had the lowest error but is costly; its 1D convolutional and fully connected versions had the highest. We use a small 1D convolutional one (no dependence on signal order, unlike [4]'s 2D version). We decided not to test it against a recurrent one first, and we say so as a limitation; a GRU or BiLSTM backbone is an extension.
 - **Are the attacks real?** No. They are edits to recorded normal driving, as in [1] and [3]. The car does not react.
 - **Can an attacker beat physics checks?** Yes, by editing every related signal consistently. Theory says so [N14]; we test it and report how large a consistent edit stays below each threshold.
 - **What if physics does not help?** We report it. PIWAD [N11] already suggests the gain over physics-only may be small, and its argument predicts D4 may add nothing.

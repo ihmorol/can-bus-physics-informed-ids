@@ -7,3 +7,7 @@ __pycache__/
 ~$*
 # downloaded papers (publishers' files; links and checksums are in references/README.md)
 references/pdf/
+# local tool state and video render output
+.mimosa/
+.omo/
+docs/explainer-video/out/

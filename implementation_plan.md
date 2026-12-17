@@ -20,7 +20,7 @@ On the public X-CANIDS recordings of one real car [1], we compare five detectors
 |---|---|---|
 | RQ1 | D3, D4, D5 each vs D2 | Does physics help at all, at the same budget? |
 | RQ2 | D3 vs D4 vs D5 | Where should physics enter? |
-| RQ3 | D1 vs best of D2–D5 | Is physics alone enough? |
+| RQ3 | D1 vs D5 (named before any result, 2026-12-15) | Is physics alone enough, or does adding the autoencoder on top catch more? |
 | RQ4 | All five on full-group and partial-group attacks | What can no physics-using detector see? |
 
 ## 2. Evidence behind each design element
@@ -32,7 +32,9 @@ Each row says what we borrow, from where, and what we change. Locators are in th
 | Dataset, split dump1–4 / 5 / 6 | [1] §III-D2 p.5; CANival code (N1) | Nothing. Same split keeps results comparable | Known |
 | Threshold from attack-free validation scores | [1] 99.3rd pct (p.5); CANival 0.9999 quantile; Erba 99.5th (N7 §4.1) | 99.9th pct of dump5, one per detector and seed, frozen before testing | Our choice |
 | Count false alarms as merged events per hour | Xiang §3 p.11 (108 blocks/h = 11.1 events/h); Urbina N8 §4 | Merge alarms closer than 1 s; report events/h on normal dump6 and idle dump7 | Our choice |
-| 1D convolutional autoencoder backbone | [1] found fully connected AE weakest (§V-A1 p.7, Fig. 6); [4] conv AE, filters 32-16-16-32, LeakyReLU, Adam 2e-4 (§V-B1 p.9) | Conv1D instead of [4]'s Conv2D, one model, 1 s window. CPU budget | Our choice |
+| 1D convolutional autoencoder backbone | [1] Fig. 6 p.8: BiLSTM lowest validation error of six layer types, fully connected and **Conv1D highest** (corrected 2026-12-14; we had cited [1] for "fully connected weakest"); [4] conv AE, filters 32-16-16-32, LeakyReLU, Adam 2e-4 (§V-B1 p.9) | Conv1D instead of [4]'s Conv2D (no dependence on signal order), one model, 1 s window, chosen for CPU cost. No check against a GRU beforehand (team decision 2026-12-15, review P12): the possibly weaker backbone is stated as a limitation (WP11), and a recurrent backbone stays an extension (WP10) | Our choice (decided) |
+| D2–D4 score: worst signal | [1] Eqs. 6–7 (per-signal limit = training mean + 3σ, then the largest ratio); [4] Alg. 2, Fig. 7; N12 §III-A | Score = maximum over input signal channels of (channel window error ÷ that channel's training limit); window MSE kept as a secondary score. A mean would dilute a one-signal attack about 17 times while D1 takes a maximum (review P11) | Our choice (decided 2026-12-15) |
+| Three context channels in D2–D4 | N11 Table XIII (a consistent attacker was still caught through channels it did not edit); [1] uses 107 signals | Add `SAS_Angle` (SAS11), `TPS` and `BRAKE_ACT` (EMS12) as inputs; never attacked. Without them the full-group attacker edits every channel D2–D4 see, so their silence would be built in (review P14) | Our choice (decided 2026-12-15) |
 | Training rule | [1] Adam lr 1e-4, early stopping patience 50 (p.7); [4] Adam 2e-4, 100 epochs | Adam 1e-3 start, early stopping on dump5 reconstruction error (patience 10) | Our choice; tune only on dump5 |
 | D3: physics residuals as input channels | N11 "AE + Phys. feat." (Table VI); N4 (Table 4); [15] (abstract) | Explicit vehicle equations (R1–R5), not fitted water or ICS invariants | Our choice |
 | D4: physics penalty on reconstructed signals | N5 Eq. 6–9 (loss on X̂); [13] §IV-D | **Score by reconstruction only.** N5 and [13] also add physics to the score, so their gain cannot be split | Our choice |
@@ -52,12 +54,12 @@ Each row says what we borrow, from where, and what we change. Locators are in th
 |---|---|---|
 | Machine | Ryzen 5 5625U, 8 GB RAM, no CUDA | Known (2026-11-23) |
 | Software | Python 3.11+ with `pandas`, `pyarrow`, `numpy`, `scipy`, `scikit-learn`, `matplotlib`, `torch` (CPU), `pyyaml`, `pytest` | `torch` and `pyarrow` missing on the laptop (2026-11-30) |
-| Data | X-CANIDS signal version, 7 normal recordings + 126 attack files, 1.19 GB zip, IEEE DataPort | Known. Not in Git. The copy used on 2026-11-16 sits on another drive (`E:/University/...`); this workspace has no `data/` folder yet |
+| Data | X-CANIDS signal version, 7 normal recordings + 126 attack files, 1.19 GB zip, IEEE DataPort | Known. Not in Git. In this workspace under `data/signal/` since 2026-12-03 (`results/inventory.csv` matches) |
 | Training data | dump1–4, about 117 min of driving | Known |
 | Cost | None (public data, free software) | Known |
 | Deadlines | Stage 3 (9 marks): implementation with preliminary results. Stage 4 (10 marks): paper and viva. Dates are not in the course catalogue | **Check** with the instructor |
 
-**Compute estimate (calculated, not measured).** dump1–4 give about 70,000 one-second windows at a 0.1 s step. One window is 50 time steps × 14 channels = 700 floats, about 0.2 GB in float32 for all training windows. One conv AE epoch over 70,000 small windows takes well under a minute on this CPU (to be measured in T1.3). Core training is D2, D3, D4 × 5 seeds + λ grid (4 values × 5 seeds) = 35 runs × up to ~10 min, roughly 3–6 hours. Scoring is cheap because only windows that touch an attack must be re-scored (§4.4).
+**Compute estimate (calculated, not measured).** dump1–4 give about 70,000 one-second windows at a 0.1 s step. One window is 50 time steps × about 17 channels = 850 floats, about 0.24 GB in float32 for all training windows. One conv AE epoch over 70,000 small windows takes well under a minute on this CPU (to be measured in T1.3). Core training is D2, D3, D4 × 5 seeds + λ grid (4 values × 5 seeds) = 35 runs × up to ~10 min, roughly 3–6 hours. Scoring is cheap because only windows that touch an attack must be re-scored (§4.4).
 
 ## 4. Pipeline design
 
@@ -158,7 +160,7 @@ Effort is a planning estimate for one person. "Done when" is the acceptance test
 
 | # | Item | How | Blocks |
 |---|---|---|---|
-| I1 | Update interval of each message we use (`WHL_SPD11`, `CLU11`, `EMS11`, `TCU12`, `TCU13`, `ESP12`, `329`) | Value-change intervals in dump1; [1] states 20 ms for `WHL_SPD11` and `CLU11` | Window subsampling (WP4) |
+| I1 | Update interval of each message we use (`WHL_SPD11`, `CLU11`, `EMS11`, `TCU12`, `TCU13`, `ESP12`, `329`) | **Answered from the source:** [1] Table II p.6 gives 10 ms for EMS11, EMS12 (329), TCU12, TCU13, ESP12, SAS11 and 20 ms for WHL_SPD11 and CLU11. Confirm on dump1 | Window subsampling (WP4) |
 | I2 | Unit and sign of `SLOPE_TCU` | Plot against d(speed)/dt − `LONG_ACCEL` on dump1 hills; DBC [2] factor | R2 correction |
 | I3 | How `VS_TCU` and `VS_TCU_DECIMAL` combine | DBC [2]; compare with wheel mean | R1 |
 | I4 | Sign conventions of `YAW_RATE`, `LAT_ACCEL` vs (RR − RL) | Scatter on dump1 turns | R3, R4, group attack |
@@ -168,8 +170,10 @@ Effort is a planning estimate for one person. "Done when" is the acceptance test
 | I8 | File names of the dataset's attack files for dump6 | Directory listing | WP8 |
 | I9 | Stage 3 and Stage 4 dates; whether the instructor wants a code demo | Ask the instructor | §8 schedule |
 | I10 | CANival full text (N1, CC BY) | Open the DOI in a browser; save to `references/pdf/` | Related work wording |
+| I11 | Gao et al. (KBS 2025) full text | UIU library; save to `references/pdf/`; note its data, its method, and whether it puts vehicle equations or physics placements into a learned detector | Gap B wording; §9 stop rule (moved here from §10 on 2026-12-15) |
+| I12 | Seyedin & Becker (N13, ETFA 2026) full text | UIU library (IEEE Xplore); same notes as I11 | Gap A and B wording; whether its loss is a physics placement on X-CANIDS (moved here from §10 on 2026-12-15) |
 
-Save findings in `results/data_facts.md` and log surprises in `decisions.md`. **Done when** I1–I8 have answers with a number or plot each.
+Save findings in `results/data_facts.md` and log surprises in `decisions.md`. **Done when** I1–I8 have answers with a number or plot each, and I11–I12 are read and logged in `decisions.md`. If either paper already compares physics placements on CAN data, follow the last row of §9 before writing code. If the library cannot supply one, log that and keep the claim to "within what we read".
 
 ### WP1. Set up (half a day)
 
@@ -218,7 +222,9 @@ Edits values only; timing is untouched. Precedents in §2.
 | Partial group | Full group with `VS_TCU` untouched |
 
 - **Targets** (single-signal shapes): `WHL_SPD_FL`, `CF_Clu_Vanz`, `LONG_ACCEL`, `YAW_RATE`, `N`, control `TEMP_ENG`.
-- **Sizes:** Δ = 3, 10, 30 × σ_s, where σ_s = 1.4826 × MAD of (signal − its 1 s moving average) on train data. Record Δ in physical units and clip to legal range (I5). Group: f ∈ {1.02, 1.05, 1.10}.
+- **Sizes:** Δ = 3, 10, 30 × σ_s, where σ_s = max(1.4826 × MAD of (signal − its centred 1 s moving average) on train data, the signal's DBC step). The floor is needed: without it `TEMP_ENG` has σ_s = 0 and its attacks add nothing (review 2026-12-14, P1). Values on dump1–4 (km/h, m/s², rpm, °C): `WHL_SPD_FL` 0.133, `CF_Clu_Vanz` 0.163, `LONG_ACCEL` 0.083, `YAW_RATE` 0.140, `N` 4.40, `TEMP_ENG` 0 → 0.75. Record Δ in physical units. Group: f ∈ {1.02, 1.05, 1.10}.
+- **Grid:** after every edit (single, whole message, group), round each edited value to its DBC step, then clip to the legal range (I5). Values off the DBC grid never occur on the real bus and would give learned detectors a shortcut (Lazeski et al. §3.2–3.4; review P2).
+- **Slope term:** if R2 keeps a `SLOPE_TCU` (gravity) term, the group attack scales only the motion part of `LONG_ACCEL`, not the gravity part (review P9).
 - **Placement:** 10 s attacks; starts drawn once from seed `20261130` among slots where speed ≥ 5 km/h for the whole attack, ≥ 30 s apart, covering ≤ ¼ of dump6. **The same slots are used for every attack set** (common slots make all comparisons paired, also across sizes and shapes).
 - The full-group attacker must masquerade `WHL_SPD11`, `CLU11`, `EMS11`, `TCU12` and `ESP12`, i.e. several control units. State this as a strong attacker.
 - Core set count (calculated): offset and drift 2 × 6 targets × 3 sizes = 36; freeze 6; whole message 2 × 3 + 1 = 7; full group 3; partial group 3. **55 sets.** Replay (6 sets) is an extension.
@@ -227,14 +233,14 @@ Edits values only; timing is untouched. Precedents in §2.
 
 ### WP4. D1 and windows (1–2 days)
 
-- T4.1 D1: residual per row with WP2 constants, scaled by train MAD; row score = max scaled |residual| over kept relations, trailing 1 s mean; a relation contributes 0 where masked. Save the arg-max relation.
-- T4.2 Windows: trailing 1 s, step 0.1 s, every 4th row (20 ms, confirm with I1). Inputs: the signals of kept relations + `TEMP_ENG` (about 14 channels). Scale with train mean and std. Trailing windows mean no alarm can start before an attack.
+- T4.1 D1: residual per row with WP2 constants, scaled by train MAD; row score = max scaled |residual| over kept relations, trailing 1 s mean; a relation contributes 0 where masked. Save the arg-max relation. Read D1 at the window end times (every 0.1 s) so D1, D2–D4 and D5 score the same instants (review P6).
+- T4.2 Windows: trailing 1 s, step 0.1 s, every 4th row (20 ms, confirm with I1). Inputs: the signals of kept relations + `TEMP_ENG` + three context channels that no attack edits, `SAS_Angle`, `TPS` and `BRAKE_ACT` (about 17 channels; review P14, decided 2026-12-15). Scale with train mean and std. Trailing windows mean no alarm can start before an attack.
 
 **Done when** D1 is small and stable on dump5 (plot) and window tensors for dump1–5 fit in memory.
 
 ### WP5. D2, D3, D4: train (3–4 days including runs)
 
-- T5.1 **D2:** Conv1D autoencoder, 2–3 conv layers down to a narrow middle, mirrored up; LeakyReLU; MSE. Adam, early stopping on dump5 reconstruction. Score = window MSE; keep per-signal errors.
+- T5.1 **D2:** Conv1D autoencoder, 2–3 conv layers down to a narrow middle, mirrored up; LeakyReLU; MSE. Adam, early stopping on dump5 reconstruction. **Score (review P11, decided 2026-12-15):** for each input signal channel, window error ÷ that channel's limit (mean + 3 SD of its window error on training data, as in [1] Eqs. 6–7); the score is the largest ratio. Save every channel's error and the window MSE (secondary score). The same rule scores D3 and D4. D3's residual channels are rebuilt but left out of the score, so physics reaches D3's score only through its inputs (our choice, for the same reason D4 is scored by reconstruction only).
 - T5.2 **D3:** same, plus the scaled residuals of T4.1 as extra input channels (reconstructed too). If D3 has more weights because of the extra channels, shrink its first layer to match D2 within 5%; note it.
 - T5.3 **D4:** loss = reconstruction + λ × mean squared scaled residual of the kept relations computed on the **reconstructed** signals, converted back to physical units (R2 needs a time difference inside the window; skip masked rows). Ramp λ from 0 over the first 20% of epochs. Score by reconstruction error only.
 - T5.4 λ selection: train D4 for λ ∈ {0.1, 0.3, 1, 3} × 5 seeds; pick the largest λ whose mean dump5 reconstruction error is within 10% of D2's. Never look at attack results.
@@ -245,7 +251,7 @@ Edits values only; timing is untouched. Precedents in §2.
 ### WP6. D5 and the freeze (1 day)
 
 - T6.1 D5 score = max(D1/τ1, D2/τ2) with the per-seed τ of D1 and D2. No training, no labels (unlike N11's fusion).
-- T6.2 For each detector and seed: score dump5, threshold = 99.9th percentile; uncertainty by block bootstrap over 1-minute blocks.
+- T6.2 For each detector and seed: score dump5, threshold = 99.9th percentile (primary budget confirmed 2026-12-15, review P4); uncertainty by block bootstrap over 1-minute blocks; report the interval of τ and of realised false alarms per hour. The 99.5th percentile is a sensitivity check (§6.5).
 - T6.3 Alarm event: consecutive windows above τ, merged across gaps < 1 s.
 - T6.4 Write `work/thresholds.json` and **commit it** before any test scoring. Tag the commit `thresholds-frozen`.
 
@@ -255,7 +261,7 @@ Edits values only; timing is untouched. Precedents in §2.
 
 - T7.1 Score normal dump6 and idle dump7; then each attack set by splicing (§4.4).
 - T7.2 An attack is **detected** if an alarm event overlaps it or starts within 2 s after it ends; such alarms are not false alarms. Delay = first alarm − attack start.
-- T7.3 False alarms per hour on normal dump6 and dump7 for every detector and seed, side by side, plus the row-level FPR.
+- T7.3 False alarms per hour on normal dump6 and dump7 for every detector and seed, side by side, plus the row-level FPR. On dump7 D1 (and the D1 half of D5) is silent by construction, because the car never exceeds the 5 km/h mask; report dump7 for D2–D4 and say so (review P5). Next to every detection rate, report the chance-hit rate = false alarms per hour × 13 s ÷ 3,600 s (review P10).
 - T7.4 AUROC per attack set from row labels and raw scores.
 
 **Done when** `results/instances.parquet`, `main_results.csv` and `false_alarms.csv` exist and the counts match §4.3.
@@ -275,8 +281,8 @@ Replay (6 sets) and WP8; R6 (steering vs yaw, single-track model as in SAID [7])
 ### WP11. Paper and package (Stage 4)
 
 - Sections: abstract, introduction, related work, method, results, discussion, references. Related work from [literature_review.md](literature_review.md), grouped as: learned signal detectors [1][4]N1[3]N13; physics detectors [7][8]N2; physics plus learning and its placement [13][16][15]N3 N4 N5 N11; consistent attackers N7 N12 N14.
-- Discussion must state: attacks are edits to recordings; one car; community DBC; relations fitted on the same car; thresholds depend on one validation recording; which relations were dropped; the full-group attacker needs several control units.
-- Before writing: close the verification queue (§9).
+- Discussion must state: attacks are edits to recordings; one car; community DBC; relations fitted on the same car; thresholds depend on one validation recording; which relations were dropped; the full-group attacker needs several control units; the Conv1D backbone was not checked against a recurrent one, although [1] found Conv1D the weakest of its six layer types.
+- Before writing: close the verification queue (§10).
 - Package: code, `split.json`, `relations.json`, `thresholds.json`, seeds, `decisions.md`, results, data download instructions (not the data).
 
 **Done when** someone else can download the data, run `python -m canids.run all` and get the same tables.
@@ -291,10 +297,11 @@ Replay (6 sets) and WP8; R6 (steering vs yaw, single-track model as in SAID [7])
 ### 6.2 Primary contrasts and the "gain is real" rule
 
 - **Primary pool:** single-signal attacks (offset, drift, freeze; all sizes) on the targets that keep at least one relation after the gate.
-- **Contrasts:** D3 − D2, D4 − D2, D5 − D2 (RQ1, RQ2); D1 − best of D2–D5 (RQ3).
+- **Contrasts:** D3 − D2, D4 − D2, D5 − D2 (RQ1, RQ2); D5 − D1 (RQ3, one contrast; the CI rule applies, without a Holm step).
 - **Per instance:** average detection over the 5 seeds (a fraction from 0 to 1); take the paired difference between two detectors.
 - **Interval:** 95% bootstrap CI, resampling **attack slots** (clusters: one slot carries the same start time in every set), 10,000 resamples.
-- **Rule (our choice, unchanged):** a gain is real only if the CI excludes zero **and** the mean gain exceeds the SD across seeds of the pooled detection rate difference. Apply Holm's correction across the three RQ1 contrasts.
+- **Rule (our choice, unchanged):** a gain is real only if the CI excludes zero **and** the mean gain exceeds the SD across seeds of the pooled detection rate difference. Apply Holm's correction across the three RQ1 contrasts by using Holm-adjusted bootstrap p-values (equivalently, the CI rule at the Holm-adjusted level) (review P15).
+- **RQ3 comparator (review P3, decided 2026-12-15):** D1 vs D5. D5 contains D1, so the contrast asks whether adding the autoencoder on top of physics catches more. "Best of D2–D5" was dropped because it would be chosen after seeing results. D1 next to D2–D4 is reported as descriptive rows only.
 - **Secondary breakdowns** (descriptive, no rule applied): by shape, size, target; group attacks; `TEMP_ENG` as the no-physics control.
 
 ### 6.3 Precision (calculated, approximate; replace with I7)
@@ -369,7 +376,8 @@ Minimum viable Stage 3 if time runs short: D1, D2, D3, D5 (D5 needs no training)
 | Fewer than three relations kept | Real-car noise | Follow the gate (T2.4); never lower 0.8 after seeing the fit |
 | D2–D5 detect everything | Leakage, or sizes too large | Check the guards' tests and σ_s before anything else |
 | D2–D5 detect nothing | AE reconstructs anything | Narrow the middle layer; check per-signal errors (on dump5 only) |
-| High false alarms/h on dump6 | dump6 differs from dump5 | Report it; never move the threshold |
+| High false alarms/h on dump6 | dump6 differs from dump5; first-look r for R3 and R4 is already lower on dump6 (0.75, 0.77) than elsewhere (review P8) | Report it; never move the threshold |
+| τ unstable across seeds or bootstrap | The 99.9th percentile of about 13,350 overlapping dump5 windows rests on about 13 windows, likely one or two events (review P4) | Report the bootstrap interval of τ and of realised false alarms per hour; the 99.5 sensitivity check carries more weight |
 | D4 equals D2 | λ too small, or AE already satisfies the relations | Report the dump5 penalty for both; this is a finding |
 | Large seed-to-seed spread | Little data, unstable training | Report the spread; never pick the best seed |
 | Training too slow | CPU | Fewer λ values for 2 seeds first; reduce channels; never cut D2 seeds |
@@ -379,7 +387,7 @@ Minimum viable Stage 3 if time runs short: D1, D2, D3, D5 (D5 needs no training)
 
 ## 10. Open verification before the paper
 
-From [gap analysis §7](research/gap_analysis/gap_analysis.md): read Gao et al. (KBS 2025) and Seyedin & Becker (N13, ETFA 2026) through the library; open the Rajapaksha survey (N9) in a browser; check van Wyk's journal version against the dissertation (N3); confirm CITA's calibration; run one IEEE Xplore and Scopus search with the gap terms. None blocks WP1–WP9; all block the Stage 4 wording.
+From [gap analysis §7](research/gap_analysis/gap_analysis.md) (Gao et al. and N13 moved to WP0, items I11–I12, on 2026-12-15): open the Rajapaksha survey (N9) in a browser; check van Wyk's journal version against the dissertation (N3); confirm CITA's calibration; run one IEEE Xplore and Scopus search with the gap terms. None blocks WP1–WP9; all block the Stage 4 wording.
 
 ## 11. Ground rules (every work package)
 

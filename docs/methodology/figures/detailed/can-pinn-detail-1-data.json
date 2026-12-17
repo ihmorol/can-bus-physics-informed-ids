@@ -1,0 +1,376 @@
+{
+  "name": "can-pinn-detail-1-data",
+  "title": "Phase 1: data and physics gate",
+  "caption": "Phase 1 turns the X-CANIDS recordings into checked inputs and keeps only the physical relations that hold on the validation recording, before any detector or attack exists.",
+  "page": "a4-landscape",
+  "writing": {
+    "forbid_dashes": true,
+    "banned_words": [
+      "delve",
+      "moreover",
+      "furthermore",
+      "underscore",
+      "leverage",
+      "utilize",
+      "seamless",
+      "robust",
+      "comprehensive",
+      "pivotal",
+      "transformative",
+      "tapestry",
+      "synergy",
+      "supervisor",
+      "committee"
+    ],
+    "max_title_words": 5
+  },
+  "elements": [
+    {
+      "type": "box",
+      "id": "hdr",
+      "x": 46,
+      "y": 16,
+      "w": 1108,
+      "h": 76,
+      "tone": "peach",
+      "title": "Phase 1: data and physics",
+      "size": 12,
+      "lines": [
+        "Turn the raw recordings into checked inputs and keep only the relations that hold, using recordings 1 to 5 only.",
+        "Done: file inventory and signal check (2026-11-16). Planned: everything else on this page (work packages 0 to 2)."
+      ]
+    },
+    {
+      "type": "group",
+      "id": "ga",
+      "x": 46,
+      "y": 124,
+      "w": 1108,
+      "h": 114,
+      "tab": "Facts and set up"
+    },
+    {
+      "type": "row",
+      "y": 146,
+      "h": 76,
+      "x0": 66,
+      "x1": 1134,
+      "gap": 24,
+      "items": [
+        {
+          "type": "box",
+          "id": "facts",
+          "tone": "peach",
+          "number": 1,
+          "title": "Data facts",
+          "size": 12,
+          "lines": [
+            "periods 10 or 20 ms ([1] Table II)",
+            "units, signs, ranges from the DBC"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "env",
+          "tone": "gray",
+          "number": 2,
+          "title": "Set up",
+          "size": 12,
+          "lines": [
+            "pinned packages, CPU torch",
+            "one epoch timed on 70 000 windows"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "guards",
+          "tone": "cyan",
+          "number": 3,
+          "title": "Code guards",
+          "size": 12,
+          "lines": [
+            "dump6 only for test, after the tag",
+            "done when pytest passes"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "split",
+          "tone": "peach",
+          "number": 4,
+          "title": "Split by recording",
+          "size": 12,
+          "lines": [
+            "train dump1 to 4, validation dump5",
+            "test dump6, idle dump7; file frozen"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "gb",
+      "x": 46,
+      "y": 274,
+      "w": 1108,
+      "h": 134,
+      "tab": "Fit on train rows"
+    },
+    {
+      "type": "box",
+      "id": "masks",
+      "x": 66,
+      "y": 296,
+      "w": 280,
+      "h": 92,
+      "tone": "purple",
+      "number": 5,
+      "title": "Rows and masks",
+      "size": 12,
+      "lines": [
+        "speed ≥ 5 km/h; yaw not at 40.95",
+        "1 s around gear changes masked"
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "fit",
+      "x": 370,
+      "y": 296,
+      "w": 764,
+      "h": 92,
+      "tone": "purple",
+      "number": 6,
+      "title": "Fit five relations",
+      "cell_arrows": false,
+      "cell_gap": 10,
+      "cells": [
+        {
+          "title": "R1",
+          "line": "speeds agree"
+        },
+        {
+          "title": "R2",
+          "line": "d*v*/d*t* vs accel"
+        },
+        {
+          "title": "R3",
+          "line": "yaw vs RR − RL"
+        },
+        {
+          "title": "R4",
+          "line": "lat = *k* · *v* · yaw"
+        },
+        {
+          "title": "R5",
+          "line": "rpm ÷ *v*, gears 3 to 7"
+        }
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "split.bottom",
+      "to": "masks.top@0.8",
+      "via_y": 256
+    },
+    {
+      "type": "arrow",
+      "from": "masks.right",
+      "to": "fit.left"
+    },
+    {
+      "type": "group",
+      "id": "gc",
+      "x": 46,
+      "y": 444,
+      "w": 1108,
+      "h": 342,
+      "tab": "Gate on dump5"
+    },
+    {
+      "type": "row",
+      "y": 466,
+      "h": 76,
+      "x0": 66,
+      "x1": 1134,
+      "gap": 24,
+      "items": [
+        {
+          "type": "box",
+          "id": "report",
+          "tone": "gray",
+          "number": 7,
+          "title": "Validation report",
+          "size": 12,
+          "lines": [
+            "*R*^{2}, MAD spread, residual plot",
+            "where large residuals fall"
+          ]
+        },
+        {
+          "type": "diamond",
+          "id": "hold",
+          "w": 220,
+          "title": "Relation holds?",
+          "lines": [
+            "*R*^{2} ≥ 0.8, no drift"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "keep",
+          "tone": "green",
+          "number": 8,
+          "title": "Keep the relation",
+          "size": 12,
+          "lines": [
+            "only where its masks allow",
+            "its targets keep physics"
+          ],
+          "no_arrow_in": true
+        }
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "fit.bottom@0.5",
+      "to": "report.top@0.85",
+      "via_y": 426
+    },
+    {
+      "type": "box",
+      "id": "drop",
+      "x": 500,
+      "y": 558,
+      "w": 200,
+      "h": 46,
+      "tone": "red",
+      "title": "Drop it",
+      "size": 12,
+      "lines": [
+        "reason logged in decisions"
+      ]
+    },
+    {
+      "type": "box",
+      "id": "stop",
+      "x": 220,
+      "y": 558,
+      "w": 256,
+      "h": 46,
+      "tone": "red",
+      "title": "None kept: stop",
+      "size": 12,
+      "lines": [
+        "see the instructor"
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "hold.bottom",
+      "to": "drop.top",
+      "label": "NO",
+      "label_at": "middle",
+      "label_side": "right"
+    },
+    {
+      "type": "arrow",
+      "from": "drop.left",
+      "to": "stop.right"
+    },
+    {
+      "type": "row",
+      "y": 628,
+      "h": 76,
+      "x0": 66,
+      "x1": 1134,
+      "gap": 24,
+      "items": [
+        {
+          "type": "box",
+          "id": "grp",
+          "tone": "cyan",
+          "number": 9,
+          "title": "Group consistency check",
+          "size": 12,
+          "lines": [
+            "scale dump5 signals by *f* = 1.05",
+            "intercepts break it by (*f* − 1)·*b*"
+          ]
+        },
+        {
+          "type": "diamond",
+          "id": "stay",
+          "w": 220,
+          "title": "Residuals stay put?",
+          "lines": [
+            "< 0.5 MAD spreads"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "save",
+          "tone": "orange",
+          "number": 10,
+          "title": "Kept relations saved",
+          "thick": true,
+          "size": 12,
+          "lines": [
+            "relations.json and report",
+            "decision logged before phase 2"
+          ],
+          "no_arrow_in": true
+        }
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "keep.bottom",
+      "to": "grp.top@0.5",
+      "via_y": 616
+    },
+    {
+      "type": "box",
+      "id": "oracle",
+      "x": 500,
+      "y": 722,
+      "w": 200,
+      "h": 46,
+      "tone": "gray",
+      "title": "Add oracle group",
+      "size": 12,
+      "lines": [
+        "edits pushed through fits"
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "stay.bottom",
+      "to": "oracle.top",
+      "label": "NO",
+      "label_at": "middle",
+      "label_side": "right"
+    },
+    {
+      "type": "arrow",
+      "from": "oracle.right",
+      "to": "save.bottom@0.25"
+    },
+    {
+      "type": "arrow",
+      "from": "hold.right",
+      "to": "keep.left",
+      "label": "YES",
+      "label_at": "middle",
+      "label_side": "above"
+    },
+    {
+      "type": "arrow",
+      "from": "stay.right",
+      "to": "save.left",
+      "label": "YES",
+      "label_at": "middle",
+      "label_side": "above"
+    }
+  ]
+}

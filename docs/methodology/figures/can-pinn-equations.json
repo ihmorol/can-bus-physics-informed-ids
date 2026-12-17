@@ -1,0 +1,269 @@
+{
+  "name": "can-pinn-equations",
+  "title": "CAN IDS Physics Placement: equations, values and settings",
+  "caption": "Two-page reference card and direct answers for the five-detector CAN physics placement study on X-CANIDS (stage 2 locked plan; no detector runs yet).",
+  "page": "a4-landscape",
+  "base_pt": 9,
+  "writing": {
+    "forbid_dashes": true,
+    "banned_words": [],
+    "forbid_words": ["supervisor", "committee"],
+    "default_banned": true
+  },
+  "pages": [
+    {
+      "heading": "Equations, values and settings (plan revised 2026-12-14)",
+      "columns": [
+        [
+          {
+            "type": "panel",
+            "title": "1 · Data and split (checked)",
+            "tone": "peach",
+            "rows": [
+              ["source", "X-CANIDS, 2017 Hyundai Sonata; 688 signals, 0 NaNs"],
+              ["grid", "exact 5 ms step (200 Hz); 133 files (7 normal, 126 attack)"],
+              {"tag": "split", "cols": 2, "cells": [
+                "train: dump1 to 4 (116.5 min)",
+                "val: dump5 (22.3 min)",
+                "test: dump6 (32.7 min)",
+                "idle: dump7 (36.9 min)"
+              ]},
+              ["rows", "train 1 397 929; val 267 239; test 392 387; idle 442 614"],
+              ["signals", "wheels (386), cluster (4F1), VS/N (316), TCU (112, 113), IMU (220), TEMP_ENG (329)"],
+              ["mask", "*v* ≥ 5 km/h (76 to 91% in 1 to 6; 0% in 7, max 2.1 km/h)"]
+            ]
+          },
+          {
+            "type": "panel",
+            "title": "2 · Relations R1 to R5 (planned fit)",
+            "tone": "purple",
+            "rows": [
+              ["symbols", "*v*_{bar}: mean of 4 wheels (km/h); *k*, *b*, *k*_{*g*}: fitted on 1 to 4"],
+              ["R1", "*v*_{other} ≈ *k*·*v*_{bar} + *b*  (*CF_Clu_Vanz* ~7% high; *VS*, *VS_TCU* 1 km/h)"],
+              ["R2", "d(*v*_{bar}/3.6)/d*t* ≈ *k*·*a*_{long} + *b*   (0.5 s mean; opt. *SLOPE_TCU*)"],
+              ["R3", "*ψ*_{rate} ≈ *k*·(*v*_{RR} − *v*_{RL}) + *b*   (mask *ψ*_{rate} = 40.95 saturation)"],
+              ["R4", "*a*_{lat} ≈ *k*·*v*_{bar}·*ψ*_{rate} + *b*   (*a*_{lat}: *LAT_ACCEL*, m/s^{2})"],
+              ["R5", "*N* ≈ *k*_{*g*}·*v*_{bar}   (rpm; gears *g* in 3 to 7; mask 1 s at shifts)"],
+              ["gate", "keep if *R*^{2} ≥ 0.8 on dump5 after masks and no unexplained drift"],
+              ["T2.6", "check *f* = 1.05 on dump5: residual shift (*f* − 1)·*b* ≤ 0.5 *s*_{*r*}"]
+            ]
+          },
+          {
+            "type": "panel",
+            "title": "3 · Windows and scaling (planned)",
+            "tone": "blue",
+            "rows": [
+              ["step", "every 4th row of 5 ms → 20 ms; trailing 1 s = *T* = 50 steps"],
+              ["stride", "0.1 s (20 raw rows); 69 858 exact train windows (~0.24 GB)"],
+              ["input", "50 × *C* (*C* ≈ 17: kept signals, *TEMP_ENG*, 3 context)"],
+              ["scale", "(*x* − *μ*_{train})/*σ*_{train}; residuals scaled by *s*_{*r*} = 1.4826·MAD"]
+            ]
+          }
+        ],
+        [
+          {
+            "type": "panel",
+            "title": "4 · Five detectors (planned)",
+            "tone": "blue",
+            "rows": [
+              ["*e*_{*r*}", "lhs − rhs of kept relation *r*; *s*_{*r*}: train MAD spread; 0 if masked"],
+              ["D1", "physics only: 1 s trailing mean of max_{*r*} |*e*_{*r*}|/*s*_{*r*}"],
+              ["D2", "data only: 1D conv AE, MSE loss; score: worst-signal error ÷ its limit"],
+              ["D3", "D2 + scaled residuals as inputs (weights within ±5% of D2)"],
+              ["D4", "loss = MSE + *λ*·mean((*e*_{*r*}/*s*_{*r*})^{2}) on rebuilt signals; D2's score"],
+              ["*λ* grid", "*λ* in {0.1, 0.3, 1, 3} on dump5; largest within 10% of D2 recon"],
+              ["D5", "late fusion: max(D1/*τ*_{1}, D2/*τ*_{2}); no training, no labels"]
+            ]
+          },
+          {
+            "type": "panel",
+            "title": "5 · Attacks and sizes (planned)",
+            "tone": "peach",
+            "rows": [
+              ["*σ*_{*s*}", "max(1.4826·MAD(*x* − MA_{1s}(*x*)), DBC step), train data"],
+              ["single", "offset (+Δ), drift (0 → Δ), freeze (*x*(*t*_{0})), replay (ext.)"],
+              ["Δ", "3, 10, 30 × *σ*_{*s*}; rounded to DBC step, clipped; 6 targets"],
+              ["whole", "all 4 wheel speeds (*WHL_SPD11*) edited together"],
+              ["full grp", "speeds, *N*, *a*_{long}, *ψ*_{rate} × *f*; *a*_{lat} × *f*^{2}; *f* in {1.02, 1.05, 1.10}"],
+              ["partial", "full group with *VS_TCU* left untouched"],
+              ["slots", "10 s each, ≥ 30 s gap, *v* ≥ 5 km/h, ≤ 1/4 of dump6 (≤ 49 slots)"],
+              ["sets", "36 single + 6 freeze + 7 whole + 3 full + 3 partial (55 core)"]
+            ]
+          },
+          {
+            "type": "panel",
+            "title": "6 · Training and thresholds (planned)",
+            "tone": "green",
+            "rows": [
+              ["opt", "Adam, start lr 10^{−3}, early stop on dump5 recon (patience 10)"],
+              ["ramp", "D4 ramps penalty weight 0 → *λ* over first 20% of epochs"],
+              ["seeds", "5 model seeds {0, 1, 2, 3, 4}; deterministic CPU runs"],
+              ["freeze", "*τ* = 99.9th pct on normal dump5 (1-min block bootstrap CI)"],
+              ["guard", "commit *work/thresholds.json*, tag *thresholds-frozen* before test"]
+            ]
+          }
+        ],
+        [
+          {
+            "type": "panel",
+            "title": "7 · Events and test metrics (planned)",
+            "tone": "gray",
+            "rows": [
+              ["splice", "re-score only windows touching an attack (same as full pass)"],
+              ["event", "rows above *τ*, merged across gaps < 1 s"],
+              ["hit", "alarm event overlaps attack or starts ≤ 2 s after attack end"],
+              ["delay", "first alarm time − attack start (s)"],
+              ["metrics", "detection rate, AUROC, false-alarm events/h on dump6, dump7"],
+              ["side", "built-in dump6 attacks scored on 480 to 1 440 s window (ext.)"]
+            ]
+          },
+          {
+            "type": "panel",
+            "title": "8 · Gain rule and RQs (planned)",
+            "tone": "purple",
+            "rows": [
+              ["pool", "single-signal offset, drift, freeze on kept-relation targets"],
+              ["prec.", "1 set (*n* ≈ 45, *p*_{d} = 0.2): CI ±1.96·(0.2/45)^{1/2} = ±0.13"],
+              ["CI", "average over 5 seeds per slot; 10 000-resample slot bootstrap"],
+              ["rule", "real gain iff 95% CI excludes 0 and mean gain > seed SD"],
+              ["Holm", "Holm step-down over 3 RQ1 contrasts (D3, D4, D5 vs D2)"],
+              ["RQ1", "D3, D4, D5 each vs D2 (does physics help at one budget?)"],
+              ["RQ2 to 4", "RQ2: D3 vs D4 vs D5; RQ3: D1 vs D5; RQ4: group evasion"]
+            ]
+          },
+          {
+            "type": "panel",
+            "title": "9 · Checked so far (no detector yet)",
+            "tone": "cyan",
+            "rows": [
+              ["R1 raw", "Pearson *r* = 0.9991 to 0.9999 across dump1 to 6 (*v* > 5 km/h)"],
+              ["R2 to 4", "raw *r*: R2 0.90 to 0.92, R3 0.75 to 0.91, R4 0.77 to 0.87"],
+              ["R5 raw", "*N*/*v* tight in gears 3 to 7 (gear 6 median 21.9, IQR 21.8 to 22.1)"],
+              ["pilot", "dump1/2 3-wheel vs FL: *τ* = 1.741 km/h, 0.041% normal over"],
+              ["edits", "10 s FL (n=30): 2 km/h offset 30/30, drift 28/30, freeze 30/30"]
+            ]
+          }
+        ]
+      ],
+      "foot": "Checked: results/inventory.csv, signal_check.md, pilot_feasibility.py (2026-11-16). Planned: implementation_plan.md (2026-11-30, revised 2026-12-14)."
+    },
+    {
+      "heading": "How it works: direct answers",
+      "flow": [
+        {
+          "type": "qa",
+          "number": 1,
+          "question": "Why split by whole recording?",
+          "tone": "peach",
+          "items": [
+            "Neighbouring 5 ms rows of one drive are nearly identical, so random splitting leaks near-duplicate moments into test.",
+            "We keep X-CANIDS's split: dump1 to 4 train (116.5 m), dump5 val (22.3 m), dump6 test (32.7 m), dump7 idle.",
+            "A code guard blocks dump6 for fitting, scaling, training, *λ* or thresholds."
+          ]
+        },
+        {
+          "type": "qa",
+          "number": 2,
+          "question": "How do D1 to D5 isolate placement?",
+          "tone": "blue",
+          "items": [
+            "PIWAD 2026 compared physics inputs alone with none (water), but had no loss-only arm; Philip 2026 mixes loss and score, so its effects cannot be split.",
+            "D1 uses physics only. D2 is the data-only Conv1D autoencoder baseline.",
+            "D3 puts residuals only in inputs (weights within 5% of D2). D4 puts physics only in the loss, scored by reconstruction error only. D5 fuses D1 and D2 scores with no training."
+          ]
+        },
+        {
+          "type": "qa",
+          "number": 3,
+          "question": "Why score D4 by reconstruction only?",
+          "tone": "green",
+          "items": [
+            "If D4 also put residuals in its test score, training and checking effects could not be split.",
+            "PIWAD (2026) argues a training penalty cannot act on tampered test inputs; recon-only scoring tests that claim.",
+            "Ramping *λ* from 0 over 20% of epochs lets the autoencoder learn normal shapes first."
+          ]
+        },
+        {
+          "type": "qa",
+          "number": 4,
+          "question": "Why scale attacks by noise σ_{s}?",
+          "tone": "peach",
+          "items": [
+            "In our dump1/dump2 pilot, a 2 km/h wheel offset was already caught 30/30 times by a simple 3-wheel check, leaving no room for detectors to differ.",
+            "Overall signal spread (0 to 100 km/h) would make every edit huge and trivial.",
+            "Using 3, 10 and 30 × *σ*_{*s*} (MAD around a 1 s moving mean, never below one DBC step) scales edits to each signal's jitter; without the floor TEMP_ENG would get Δ = 0."
+          ]
+        },
+        {
+          "type": "qa",
+          "number": 5,
+          "question": "Why scale LAT_ACCEL by f^{2}?",
+          "tone": "purple",
+          "items": [
+            "In relation R4, sideways acceleration equals *k* · speed · yaw rate + *b*.",
+            "Multiplying both speed and yaw rate by *f* multiplies their product by *f* × *f* = *f*^{2}.",
+            "For *f* = 1.05: speeds, *N*, *a*_{long} and yaw rate grow by 5%, while *a*_{lat} grows by 1.05^{2} = 1.1025 (+10.25%). Intercepts *b* leave only a (*f* − 1)·*b* gap."
+          ]
+        },
+        {
+          "type": "qa",
+          "number": 6,
+          "question": "Why freeze at 99.9th pct and merge events?",
+          "tone": "gray",
+          "items": [
+            "X-CANIDS sets thresholds on normal dump5 (99.3rd pct). Freezing at 99.9th pct on normal dump5 puts all five detectors on one 0.1% validation tail budget with no attack labels.",
+            "Merging threshold crossings separated by under 1 s turns one continuous anomaly into one alarm event, reported per hour on dump6 and dump7.",
+            "The threshold commit is tagged *thresholds-frozen* before dump6 is ever scored."
+          ]
+        },
+        {
+          "type": "qa",
+          "number": 7,
+          "question": "Why pool targets for the main claim?",
+          "tone": "purple",
+          "items": [
+            "dump6 lasts 1 962 s, and at most one quarter may be attacked in 40 s slots (10 s edit + 30 s gap), giving roughly 40 to 49 instances per set.",
+            "With *n* = 45 and 20% discordant pairs, the 95% CI half-width is ±1.96 × √(0.2/45) = ±0.13, too wide for single-set claims under 10 points.",
+            "Pooling across related targets and resampling shared attack slots (10 000 bootstraps) tests the placement contrast cleanly."
+          ]
+        },
+        {
+          "type": "qa",
+          "number": 8,
+          "question": "What is checked now vs still planned?",
+          "tone": "cyan",
+          "items": [
+            "Checked: 133 parquet files downloaded, exact 5 ms grid, 0 NaNs, raw correlations for R1 to R5, and the dump1/dump2 3-wheel pilot.",
+            "Planned (not yet built or run): relation fits (WP2 gate), 55 attack specs (WP3), Conv1D training (WP5), frozen thresholds (WP6), and dump6 test scores (WP7)."
+          ]
+        }
+      ],
+      "after": [
+        {
+          "type": "glossary",
+          "title": "Glossary of page 1 terms",
+          "cols": 4,
+          "items": [
+            ["CAN bus", "unauthenticated car control network"],
+            ["DBC", "community map from raw bits to signals"],
+            ["Residual *e*_{*r*}", "left side minus right side of a physics rule"],
+            ["MAD spread", "1.4826 × median |*x* − median(*x*)|"],
+            ["Conv1D AE", "1D convolutional autoencoder (time axis)"],
+            ["MSE", "mean squared reconstruction error"],
+            ["Penalty *λ*", "weight on physics loss in D4 training"],
+            ["Late fusion D5", "max of D1 and D2 normalized by thresholds"],
+            ["*σ*_{*s*}", "short-term noise around a 1 s moving mean"],
+            ["Full group", "all kept signals scaled consistently by *f* (*f*^{2})"],
+            ["Splice scoring", "re-score only windows touched by an attack"],
+            ["Alarm event", "crossings above *τ* merged across gaps < 1 s"],
+            ["AUROC", "threshold-free rank separation (0.5 to 1.0)"],
+            ["Slot bootstrap", "resampling attack start times (10 000 draws)"],
+            ["Holm correction", "controls family-wise error over 3 contrasts"],
+            ["T2.6 oracle", "exact propagation if *b* shifts residual > 0.5 *s*_{*r*}"]
+          ]
+        }
+      ],
+      "foot": "Stage 2 design (2026-11-30), revised after the full-text review (2026-12-14). No detector code or test run exists yet; all budgets and hyperparameters await WP0 to WP9."
+    }
+  ]
+}
