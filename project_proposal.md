@@ -10,7 +10,7 @@ Every statement about other people's work carries a source ID from section 13, a
 
 ## 1. The project in three sentences
 
-Attackers who can send messages on a car's internal network can change values such as wheel speed while keeping message timing normal. A car's signals are tied together by physics, so a false value should break those ties, and several earlier studies have added such physics to learned detectors, but each puts the physics in a different place. On public recordings from a real car, we compare the main places physics can go (extra inputs, a training penalty, or a separate check fused with the detector) against a physics-only and a data-only detector, all at one false-alarm budget fixed on normal driving.
+Attackers who can send messages on a car's internal network can change values such as wheel speed while keeping message timing normal. A car's signals are tied together by physics, so a false value should break those ties, and several earlier studies have added such physics to learned detectors, but each puts the physics in a different place. On public recordings from a real car, we compare the main places physics can go (extra inputs, a training penalty, or a separate check fused with the detector) against a physics-only and a data-only detector, all at one false-alarm budget fixed on normal driving. We test each placement against attackers who know more at each step, up to one who knows the physics and the detector's threshold, and measure how large an attack each placement lets stay hidden.
 
 ## 2. Background (plain words)
 
@@ -21,13 +21,18 @@ Attackers who can send messages on a car's internal network can change values su
 - **Physics-informed.** The detector is given known physical relations between signals instead of having to discover every pattern from data.
 - **Placement.** Where the physics enters a learned detector: as extra input features, as a penalty in the training loss, or as a separate score combined with the detector's own score.
 
-**Threat model (our assumption; it matches how [1] and [3] build their attacks).**
+**Threat model (our assumption; revised 2026-12-17, see `research/gap_reassessment_2026-12-17.md`).**
 
-- The attacker can already send frames on the bus, for example through a compromised connected device [11][N10]. How access is gained is not modelled.
-- The attacker can silence one control unit and send false values in its place, with normal timing (masquerade [1]).
-- The defender sees only decoded signal values on the receiving side.
-- Stronger attacker, tested separately: edits several related signals together so the physical relations still hold (full group), or nearly all of them (partial group).
-- Out of scope: physical tampering with sensors or wires, attacks on the detector itself, and an attacker who knows our thresholds.
+- **Access.** The attacker can already send frames on the bus, for example through a compromised connected device [11][N10]. How access is gained is not modelled.
+- **Capability.** The attacker reads every signal live, can silence one control unit and send false values in its place with normal timing (masquerade [1]; [11] Table V).
+- **Defender.** Sees only decoded signal values on the receiving side. Thresholds are frozen before test.
+- **Knowledge levels** (each attack is labelled with the least the attacker must know to build it):
+  - L0: nothing about the car's physics. Single-signal offset, drift, freeze, replay.
+  - L1: the message layout (DBC). Whole-message edit.
+  - L2: which signals are related. Partial-group edit (one related signal left alone).
+  - L3: the relations R1 to R5 and their constants. Full-group consistent edit.
+  - L4: the detector's score and its frozen threshold (query access). The largest attack size that raises no alarm, found by bisection, as in Urbina [N8] and SAVIOR.
+- **Out of scope:** physical tampering with sensors or wires, timing-only attacks, gateway and access routes, gradient-based evasion of the networks, and changing the detector itself.
 
 ## 3. Motivation
 
@@ -73,8 +78,9 @@ Grouped by what each line of work gives us. Read levels are in section 13.
 
 **What is already done, so we must not claim it** (full texts read):
 
-- Physics-based detection for cars [7][8] and physics combined with learning for vehicles [13][15][16], cars [N3] and other plants [N4][N5][N11].
-- A physics-only detector compared with learned detectors in one study: [8] (cars), [N3] (cars), [N11] (water).
+- Physics-based detection for cars [7][8] and physics combined with learning for vehicles [13][15][16] and other plants [N4][N5][N11]. ([N3] was listed here until 2026-12-17: its Kalman filter uses single values per sensor and no vehicle equation, Ch. 1 PDF p.33, so it is a learned plus statistical cascade, not physics.)
+- A physics-only detector compared with learned detectors in one study: [8] (cars), [N11] (water).
+- Attackers who know the detector and its threshold, measured by the largest hidden attack: Urbina [N8] (ICS) and SAVIOR (drones), both against physics-only detectors.
 - Thresholds fixed on attack-free data at a set budget: [1] (99.3rd percentile on dump5), CANival, and timing-based CAN detectors; Urbina [N8] in ICS.
 - Attackers who keep correlations or physics consistent: [N7] (ICS), [N12] (simulated vehicle, data-only CAN IDSs), [8] App. C.4 (partial).
 
@@ -83,21 +89,26 @@ Grouped by what each line of work gives us. Read levels are in section 13.
 1. **Placement (main gap).** No comparison of physics as inputs vs as a training penalty vs as a fused score, each alone, inside one detector family at one false-alarm budget. [N11] comes closest: it compares no physics, physics as inputs, physics only and a fusion (Table VI), but has no loss-only arm, its fusion also carries physics inputs, and its thresholds use attack labels. [13] and [N5] mix loss and score, so their effects cannot be split. (Narrowed 2026-12-14 after the full-text review.)
 2. **Explicit vehicle equations on public real-car CAN.** No learned detector with hand-written vehicle relations on X-CANIDS or another public real-car decoded dataset. Real-car learners use learned relations ([3], [N13]).
 3. **Consistent attacker on recorded CAN data.** No attacker that edits a whole relation group in recorded CAN data, tested against physics-only, data-only and physics-informed detectors.
+4. **Attacker cost of each placement (added 2026-12-17).** No study measures how much knowledge, how many edited signals and how large a hidden attack each placement of physics leaves to the attacker. Urbina [N8] and SAVIOR do this for physics-only detectors outside CAN.
 
-**So the project is** a controlled comparison of where physics should go in an autoencoder CAN detector, on public real-car data, at one false-alarm budget fixed on normal driving, with a consistent attacker. The physics-only baseline and the normal-data threshold are part of the method, not the contribution.
+Gap 2 is the setting of the study, not a claim: ATHENA (screened, not read in full) already joins vehicle physics knowledge with rules mined from real-car CAN.
+
+**So the project is** a security comparison of where physics should go in an autoencoder CAN detector, against attackers who know more at each step (L0 to L4), on public real-car data, at one false-alarm budget fixed on normal driving. The physics-only baseline and the normal-data threshold are part of the method, not the contribution.
 
 ## 7. Research questions
 
 - **RQ1 (with vs without).** At the same false-alarm budget, does any physics placement (D3, D4, D5) detect more signal-tampering attacks than the data-only detector D2?
 - **RQ2 (placement).** Which placement gains most: physics as inputs (D3), as a training penalty (D4) or as a fused score (D5), and on which attacks?
 - **RQ3 (physics only).** Does the physics-only detector D1 do as well as D5, which adds the autoencoder on top of it? (Comparator fixed on 2026-12-15, before any result.)
-- **RQ4 (limits).** Which attacks evade every physics-using detector, and why? Tested with full-group and partial-group consistent attacks.
+- **RQ4 (attacker level).** Which attacker level (L0 to L3) evades each placement at the frozen budget, and why?
+- **RQ5 (hidden attack size).** Against an attacker who knows the detector's score and threshold (L4), how large a manipulation stays hidden under each placement? (RQ4 reworded and RQ5 added 2026-12-17, before any result.)
 
 **Expectations from the literature** (written down now so the paper can report whether they held; "no gain" is an acceptable outcome):
 
 - D1 is strong on single-signal edits of related signals ([N11]: physics-only nearly matched fusion; [8]).
 - D4 adds little, because a training penalty does not act on tampered inputs at test time ([N11]'s argument).
 - A full-group attack evades D1 by construction [N14]; it evades D2 to D5 only if every channel they see is edited consistently ([N11] caught a consistent attacker through channels it left alone, Table XIII). A partial-group attack does not evade D1 [N7][8].
+- At L4, a better model leaves the attacker a smaller hidden attack, but never none ([N8] §4; SAVIOR §6). We expect D1 and D5 to allow the smallest hidden offsets on signals R1 to R5 cover, and no detector to stop L3.
 
 ## 8. Scope
 
@@ -166,17 +177,20 @@ Five detectors, same signals, same 1 s windows:
 | D4 | D2 with λ × physics penalty in the training loss, computed on the reconstructed signals; scored by reconstruction error only | Training penalty | RQ1, RQ2 |
 | D5 | Late fusion: max(D1 score ÷ D1 threshold, D2 score ÷ D2 threshold), with its own threshold | Fused score | RQ1, RQ2 |
 
-**Attacks** (edits to normal dump6; timing untouched):
+**Attacks** (edits to normal dump6; timing untouched; the level is the least the attacker must know):
 
 | Attack | Edit | Precedent |
 |---|---|---|
 | Offset | Add a constant Δ | Bias [13]; CADD offsets [8] |
 | Drift | Add an offset growing from 0 to Δ | Ramp [13]; continuous [3][4] |
 | Freeze | Hold the value at attack start | Freeze [13]; plateau [3][4] |
-| Replay | Copy the target's own earlier values | [1]; EVAD; [N7] |
+| Replay | Copy the target's own earlier values | [1]; [N7] (EVAD splices samples from other trips, a related edit) |
 | Whole message | Same edit on all four wheel speeds (`WHL_SPD11`) | ROAD's correlated-signal attack [N6] (inconsistent edit) |
 | Full group | Edit every signal in the kept relations so they still hold (speeds, `N`, `LONG_ACCEL`, `YAW_RATE` × f; `LAT_ACCEL` × f²) | [N7]; [N14] theory |
 | Partial group | Full group with `VS_TCU` left untouched | [N7] §5.5; [8] App. C.4 |
+| Threshold-aware (L4) | For offset and drift on `WHL_SPD_FL`, `CF_Clu_Vanz` and `LONG_ACCEL`: the largest size (up to 30 × noise) that raises no alarm, found by bisection on each detector's frozen threshold | [N8] §4; SAVIOR §3.4 |
+
+Levels: offset, drift, freeze and replay are L0; whole message L1; partial group L2; full group L3; threshold-aware L4.
 
 Sizes: Δ = 3, 10 and 30 × the target's short-term noise (training data), never less than one DBC step; every edited value is rounded to the signal's DBC step. Full and partial group: f ∈ {1.02, 1.05, 1.10}. Targets: `WHL_SPD_FL`, `CF_Clu_Vanz`, `LONG_ACCEL`, `YAW_RATE`, `N`, and the control signal `TEMP_ENG` (no physics partner).
 
@@ -185,7 +199,7 @@ Sizes: Δ = 3, 10 and 30 × the target's short-term noise (training data), never
 - **Split by whole recording** (train 1–4, validation 5, test 6). dump6 and everything derived from it are test only.
 - **One false-alarm budget for all detectors:** threshold = 99.9th percentile of scores on normal dump5, frozen before any test scoring. This follows [1]'s practice; it is method, not a contribution.
 - **Alarm event:** rows above threshold, merged across gaps under 1 s. An alarm that overlaps an attack (or ends within 2 s of it) is a hit.
-- **Reported:** detection rate by attack, size and target; false alarms per hour on normal dump6 and on idle dump7 (realised rates side by side, since equal budgets on validation may differ on test); AUROC; time to first alarm; spread over 5 seeds.
+- **Reported:** detection rate by attack, size, target and attacker level; the largest hidden attack size per detector at L4, in noise units and in physical units (km/h, m/s²), with bootstrap intervals; expected time between false alarms; false alarms per hour on normal dump6 and on idle dump7 (realised rates side by side, since equal budgets on validation may differ on test); AUROC; time to first alarm; spread over 5 seeds.
 - **A gain is real** only if the paired bootstrap 95% CI over attack instances excludes zero and the mean gain exceeds the standard deviation across seeds.
 - **Side check:** the dataset's own attacks on dump6, scored on the 480–1440 s window, reported separately.
 
@@ -238,9 +252,9 @@ Reserve list (cite only if a sentence needs it) and removed sources: [research/l
 
 ## 14. What we may and may not claim
 
-**May claim:** a controlled comparison, on a public real-car CAN dataset, of three placements of explicit vehicle physics (inputs, training penalty, fused score) in one autoencoder detector, against physics-only and data-only detectors at one false-alarm budget fixed on normal driving; where physics helped and where it did not, on this car; behaviour under a consistent attacker built on recorded data; a reproducible attack-injection procedure.
+**May claim:** a controlled comparison, on a public real-car CAN dataset, of three placements of explicit vehicle physics (inputs, training penalty, fused score) in one autoencoder detector, against physics-only and data-only detectors at one false-alarm budget fixed on normal driving; where physics helped and where it did not, on this car; which attacker level evades each placement, and how large an attack stays hidden under each one at one budget, on this car; a reproducible attack-injection procedure.
 
-**May not claim:** the first physics-informed CAN detector; the first physics-only baseline comparison ([8], [N3], [N11]); the first normal-data or fixed-budget threshold ([1], [N8]); the first consistent-attacker evaluation ([N7], [N12]); that physics helps mainly under distribution shift (untested); that learned detectors generally have high false-alarm rates; a PINN in the strict sense; attacks carried out on a vehicle; results for other cars; crash prevention; publication.
+**May not claim:** the first physics-informed CAN detector; the first physics-only baseline comparison ([8], [N11]); the first normal-data or fixed-budget threshold ([1], [N8]); the first consistent-attacker evaluation ([N7], [N12]); the first threshold-aware attacker or hidden-attack metric ([N8], SAVIOR); that physics helps mainly under distribution shift (untested); that learned detectors generally have high false-alarm rates; a PINN in the strict sense; attacks carried out on a vehicle; results for other cars; crash prevention; publication.
 
 ## 15. Stage plan
 
@@ -253,8 +267,9 @@ Reserve list (cite only if a sentence needs it) and removed sources: [research/l
 
 ## 16. Likely questions
 
-- **Physics-informed detection has been done. What is new?** The placement comparison. Physics has been added as inputs, as a loss or as a score, in different papers and domains, but never compared inside one detector. We do that on public real-car CAN data at one false-alarm budget.
-- **Isn't the physics-only baseline new?** No. CADD [8], van Wyk [N3] and PIWAD [N11] already compare physics-only and learned detectors. We include D1 because RQ3 needs it.
+- **Physics-informed detection has been done. What is new?** The placement comparison, seen from the attacker. Physics has been added as inputs, as a loss or as a score, in different papers and domains; in the papers we read, these were not compared inside one detector. We compare them on public real-car CAN data at one false-alarm budget, and ask what each one forces the attacker to know and how large an attack it lets stay hidden.
+- **Where is the security contribution?** The threat model with five knowledge levels (L0 to L4), the consistent and threshold-aware attackers, and the hidden-attack metric. A placement that only catches L0 attacks protects less than its detection rate suggests.
+- **Isn't the physics-only baseline new?** No. CADD [8] and PIWAD [N11] already compare physics-only and learned detectors. We include D1 because RQ3 needs it.
 - **Is the normal-data threshold new?** No. X-CANIDS [1] itself sets its threshold on attack-free dump5. We use it so all five detectors are compared at one budget.
 - **Is this a PINN?** Not in the strict sense. D4 borrows the PINN idea of a physics penalty in the loss.
 - **Why an autoencoder and not a BiLSTM?** CPU budget. [1]'s BiLSTM had the lowest error but is costly; its 1D convolutional and fully connected versions had the highest. We use a small 1D convolutional one (no dependence on signal order, unlike [4]'s 2D version). We decided not to test it against a recurrent one first, and we say so as a limitation; a GRU or BiLSTM backbone is an extension.

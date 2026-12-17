@@ -23,8 +23,9 @@ Our files use short codes to save space. This table says what each kind means.
 |---|---|---|
 | D1 to D5 | The five detectors. D1 physics only; D2 autoencoder, no physics; D3 D2 + physics as inputs; D4 D2 + physics as a training penalty; D5 D1 and D2 fused | "D3 vs D2" asks whether physics inputs help |
 | R1 to R5 (R6) | The physical relations (section 3). R6 is an optional extra | R3: turning rate vs rear-wheel speed difference |
-| RQ1 to RQ4 | The four research questions (`project_proposal.md` §7) | RQ3: is physics alone enough? |
-| Gap A, B, C | What is new in our project: A where physics goes; B hand-written car physics in a learned detector on public real-car data; C an attacker who keeps the physics consistent on recorded data | |
+| RQ1 to RQ5 | The five research questions (`project_proposal.md` §7). RQ5 added 17 Dec | RQ3: is physics alone enough? RQ5: how large an attack stays hidden? |
+| L0 to L4 | Attacker levels: the least the attacker must know to build an attack (section 2) | L3: knows the physical relations |
+| Gap A, B, C, D | What is new in our project: A where physics goes; B hand-written car physics in a learned detector on public real-car data (now the setting, not a claim); C an attacker who keeps the physics consistent on recorded data; D what each placement costs the attacker (added 17 Dec) | |
 | G1 to G5, C1 to C7, M1 | Labels in the gap analysis for the gaps and claims we checked against the papers | "G2 falls" = that gap already exists in a paper |
 | C-1 to C-9, P1 to P15 | Labels in the full-text review (14 Dec): C = a statement about a paper we checked, P = a problem in our plan | P11 = the scoring problem, decided 15 Dec |
 | [1], [8], N11 … | Paper numbers in the source register (`research/literature_tracker.md`). [1] is X-CANIDS, our dataset paper | N11 = PIWAD |
@@ -74,6 +75,10 @@ Our files use short codes to save space. This table says what each kind means.
 **Signal tampering (our attacks).** We edit values in normal recordings to imitate an attacker: *freeze* (hold a value), *drift* (slowly add an error), *offset* (add a constant error), *replay* (copy an earlier part), *whole message* (change all four wheel speeds together), *full group* and *partial group* (see consistent attack). Sizes are 3, 10 and 30 times the signal's short-term noise.
 
 **Consistent attack (full group, partial group).** An attacker who edits every signal in the kept relations so the relations still hold: speeds, engine speed, forward acceleration and turning rate times f, sideways acceleration times f². Theory says no check of those relations alone can see it. A *partial group* edit leaves one signal (`VS_TCU`) untouched, so one relation breaks. Both test the limit of physics honestly (RQ4). The full group needs control of several control units, so it is a strong attacker.
+
+**Attacker level (L0 to L4).** How much the attacker must know to build an attack. L0: nothing about the car's physics (offset, drift, freeze, replay on one signal). L1: the message layout, so all four wheel speeds can be changed at once. L2: which signals are related (partial group). L3: the relations themselves and their constants (full group). L4: the detector's score and its frozen threshold. A detector that stops only L0 attacks protects less than its detection rate suggests.
+
+**Threshold-aware attacker (L4).** An attacker who can ask the detector for its score and knows the threshold. For each attack shape it searches for the largest size that raises no alarm, by halving the search range each try (bisection). It needs no knowledge of how the network works inside. Idea from Urbina et al. (N8) and SAVIOR.
 
 **Physics-based check.** Comparing signals that physics says must agree (for example four wheel speeds vs vehicle speed). If an attacker changes one, the agreement breaks and we notice. It fails if the attacker changes all related signals consistently.
 
@@ -144,6 +149,10 @@ Our files use short codes to save space. This table says what each kind means.
 **Detection rate (recall) and precision.** Detection rate: of all attacks, how many were caught. Precision: of all alarms, how many were real attacks. A good detector has both high.
 
 **AUROC.** A threshold-free score from 0.5 (guessing) to 1 (perfect): the chance that a random attacked moment scores higher than a random normal moment. Useful to compare detectors without arguing about thresholds.
+
+**Largest hidden attack size.** At L4, the biggest offset or drift that stays under a detector's threshold, in the signal's own units (km/h, m/s²) and in noise units. Smaller is better for the defender: it says how much harm an attacker who knows the detector can still do without an alarm. RQ5 compares it across placements.
+
+**Expected time between false alarms.** The average time between false alarms on normal driving, for example "one every 2 hours". The same information as false alarms per hour, turned around (N8).
 
 **Detection delay.** Time from the start of an attack to the first alarm. Shorter is better.
 

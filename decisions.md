@@ -234,3 +234,32 @@ References are unchanged: the current register is `research/literature_tracker.m
 ## 2026-12-17: Figures redrawn for the 15 December choices; leftover wording
 
 The text of the figure and sheet specs, `flowcharts.md` and `methodology.md` still showed the choices as open. The specs were corrected and the changed PDFs, SVGs and PNGs rebuilt (this closes the "not yet redrawn" note above). Three sentences that claimed nobody had done something now say "within what we read" or name the question. No method choice changed. The video was not re-rendered: scene S15 still lists the five choices as open, and its narration still says "nobody" in places; both are left for a later render.
+
+## 2026-12-17: Security framing approved (attacker-knowledge ladder); gaps re-checked
+
+**Trigger.** CSE 4531 is a computer security course, so the gaps were re-checked with security as the main contribution: a literature review of the 30 papers in the set (20 read in full, 3 in part, 7 not held), a short 2024 to 2026 web screen, a knowledge graph and a Notion paper table. Full record: `research/gap_reassessment_2026-12-17.md`. The team approved its option 1 the same day, before any detector code.
+
+**Gap verdicts.** Gap A (where physics goes) holds, narrower. Gap B (hand-written equations on public real-car CAN) is now the setting, not a claim. Gap C (consistent attacker on recorded CAN) holds, narrower. New Gap D: what each physics placement costs the attacker, measured so far only for physics-only detectors outside CAN (Urbina N8, SAVIOR).
+
+**Decision.** Frame the study as a security comparison of where physics goes, against attackers who know more at each step:
+- Threat model with knowledge levels L0 (no physics knowledge: offset, drift, freeze, replay), L1 (message layout: whole message), L2 (which signals are related: partial group), L3 (the relations R1 to R5: full group), L4 (the detector's score and frozen threshold: largest hidden size by bisection).
+- RQ4 reworded (which level evades each placement); RQ5 added (how large an attack stays hidden under each placement at L4).
+- New task T7.5 (L4 search, after the freeze, query access only, about 60,000 window scorings on the CPU); new outputs `hidden_size.csv` and the expected time between false alarms.
+- Detectors D1 to D5, data, split, budget and the existing 55 attack sets are unchanged; each set gets a level label.
+
+**Why.** It puts a threat model, an adaptive attacker, attacker cost and the detection vs false-alarm trade-off at the centre without new detectors. The other options were weaker (one attacker level only; no adaptive attacker) or too heavy for a laptop CPU (gradient evasion, kept as future work).
+
+**Citation fixes.** N3 removed as "physics plus learning" and as a physics-only baseline (its Kalman filter uses single values per sensor, Ch. 1 PDF p.33). EVAD removed as a replay precedent (it splices samples from other trips). SAVIOR's stealthy attacks are on the drone only (tracker). Xiang asks for at least 100 calibration blocks, not "independent" ones (review 2026-12-14). Not changed, noted for the paper: N5's text and Table III disagree on the Riverside F1 (quote only the 123-bus figures); CAID's venue is not printed in its PDF; CANShield's +0.02 to 0.03 AUROC (Fig. 7) was not re-read.
+
+**Changed:** `project_proposal.md` (§1, threat model, §6, RQs, expectations, attack table, §11, §14, §16), `implementation_plan.md` (§1, RQ table, WP3, WP7 T7.5, §6.1, §6.6), `research/gap_analysis/gap_analysis.md` (update note, N3 rows, Gap D, RQs), `literature_review.md` (hidden-attack paragraph, open point 4, N3), `research/literature_tracker.md` (SAVIOR row), `research/full_text_review_2026-12-14.md` (Xiang wording). **New:** `research/gap_reassessment_2026-12-17.md`, `research/knowledge_graph/`. **Not yet updated:** `proposal/proposal_v3.md`, `glossary.md`, the README status table and the figures in `docs/methodology/`. **Still to read before coding:** N13 and Gao et al. (UIU library), and Longari et al. (open access) before the threat model is written up.
+
+## 2026-12-18: Longari read; option 1 carried into the short proposal and glossary
+
+**Trigger.** Longari et al. (arXiv 2506.10620) and the licensed copy of [13] are now in `references/pdf/`. The reassessment said Longari must be read before the threat model is written.
+
+**Longari.** Read in full (result tables spot-read). Gradient evasion (BIM, DeepFool) of six learned CAN detectors on ReCAN and Car Hacking, at white, grey and black-box knowledge. Average detection drop up to 30.88% in the white box, about 10% in the grey and black box (Table 11, PDF p.20); the autoencoder CANdito resisted best; evasion often made the forged signal normal again, so the attack lost its point (§7.5). No physics, single-field edits, detection rate only.
+- **Gap C:** unchanged (no physics-consistent group edit).
+- **Gap D:** narrower. Knowledge levels against learned CAN detectors exist (Longari), measured as a drop in detection rate. Still open in the papers we read: the size of attack that stays hidden, in physical units, under each physics placement at one false-alarm budget. The threat model cites Longari for detector-knowledge levels; our levels add physics knowledge.
+- **[13]:** restored copy matches the checksum; quoted numbers re-checked (F1 95.74%, p.1). Not re-read end to end.
+
+**Changed:** `proposal/proposal_v3.md` (gap 4, RQ4, RQ5, attack levels, evaluation, two references, N3 removed), `glossary.md` (codes L0 to L4, RQ5, Gap D; attacker level, threshold-aware attacker, largest hidden attack size, expected time between false alarms), `README.md` (status), `references/README.md` (R-Longari row, [13] restored), `research/literature_tracker.md` (Longari row, change log), `research/gap_reassessment_2026-12-17.md` (§2 counts, Gap C and D), `literature_review.md` (Longari sentence). Method figures in `docs/methodology/` are left for a GitHub issue.

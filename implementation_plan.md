@@ -14,14 +14,15 @@ Terms: [glossary.md](glossary.md). Why each choice was made: [decisions.md](deci
 
 ## 1. The study in one paragraph
 
-On the public X-CANIDS recordings of one real car [1], we compare five detectors at one false-alarm budget fixed on normal driving. D1 uses physics only. D2 is a 1D convolutional autoencoder with no physics. D3 adds physics as inputs, D4 as a training penalty (scored by reconstruction only), and D5 as a fused score. They are tested on value-tampering attacks injected into the held-out recording dump6, including attackers who keep the physics consistent. The contribution is the **placement comparison** (Gap A). Real-car data with explicit equations (Gap B) and the consistent attacker on recorded data (Gap C) are bounded extensions of prior work. A physics-only baseline and a normal-data threshold are **not** contributions ([8], N3, N11; [1], N8). "No gain" is a valid result.
+On the public X-CANIDS recordings of one real car [1], we compare five detectors at one false-alarm budget fixed on normal driving. D1 uses physics only. D2 is a 1D convolutional autoencoder with no physics. D3 adds physics as inputs, D4 as a training penalty (scored by reconstruction only), and D5 as a fused score. They are tested on value-tampering attacks injected into the held-out recording dump6, including attackers who keep the physics consistent. The contribution is the **placement comparison seen from the attacker** (Gaps A, C and D, framing approved 2026-12-17): attacks are labelled by what the attacker must know (L0 to L4, threat model in `project_proposal.md` §2), and for each placement we measure which level evades it and how large an attack stays hidden at the frozen budget. Real-car data with explicit equations (Gap B) is the setting, not a claim. A physics-only baseline and a normal-data threshold are **not** contributions ([8], N11; [1], N8). "No gain" is a valid result.
 
 | RQ | Contrast | Answers |
 |---|---|---|
 | RQ1 | D3, D4, D5 each vs D2 | Does physics help at all, at the same budget? |
 | RQ2 | D3 vs D4 vs D5 | Where should physics enter? |
 | RQ3 | D1 vs D5 (named before any result, 2026-12-15) | Is physics alone enough, or does adding the autoencoder on top catch more? |
-| RQ4 | All five on full-group and partial-group attacks | What can no physics-using detector see? |
+| RQ4 | All five, by attacker level L0 to L3 | Which attacker level evades each placement? |
+| RQ5 | All five, threshold-aware attacker (L4, T7.5) | How large an attack stays hidden under each placement? |
 
 ## 2. Evidence behind each design element
 
@@ -228,6 +229,7 @@ Edits values only; timing is untouched. Precedents in §2.
 - **Placement:** 10 s attacks; starts drawn once from seed `20261130` among slots where speed ≥ 5 km/h for the whole attack, ≥ 30 s apart, covering ≤ ¼ of dump6. **The same slots are used for every attack set** (common slots make all comparisons paired, also across sizes and shapes).
 - The full-group attacker must masquerade `WHL_SPD11`, `CLU11`, `EMS11`, `TCU12` and `ESP12`, i.e. several control units. State this as a strong attacker.
 - Core set count (calculated): offset and drift 2 × 6 targets × 3 sizes = 36; freeze 6; whole message 2 × 3 + 1 = 7; full group 3; partial group 3. **55 sets.** Replay (6 sets) is an extension.
+- **Attacker level** (a column in `index.csv`): offset, drift, freeze, replay L0; whole message L1; partial group L2; full group L3. L4 is not a fixed set; it is searched per detector in T7.5.
 
 **Done when** the WP3 tests in §7 pass and `work/attacks/index.csv` lists all 55 sets.
 
@@ -263,8 +265,9 @@ Edits values only; timing is untouched. Precedents in §2.
 - T7.2 An attack is **detected** if an alarm event overlaps it or starts within 2 s after it ends; such alarms are not false alarms. Delay = first alarm − attack start.
 - T7.3 False alarms per hour on normal dump6 and dump7 for every detector and seed, side by side, plus the row-level FPR. On dump7 D1 (and the D1 half of D5) is silent by construction, because the car never exceeds the 5 km/h mask; report dump7 for D2–D4 and say so (review P5). Next to every detection rate, report the chance-hit rate = false alarms per hour × 13 s ÷ 3,600 s (review P10).
 - T7.4 AUROC per attack set from row labels and raw scores.
+- T7.5 **Threshold-aware attacker (L4).** Runs only after the freeze (WP6). For offset and drift on `WHL_SPD_FL`, `CF_Clu_Vanz` and `LONG_ACCEL`, the first 50 common slots, every detector and seed: find the largest size in [0, 30 × σ_s] that raises no alarm, by bisection on the frozen threshold (about 8 scorings per instance; sizes rounded to the DBC step; stop when the interval is one DBC step). The attacker has query access to the score, not gradients. Bisection assumes detection grows with size; check this on a 10-point size grid for `WHL_SPD_FL` offset and report any instance where it does not. About 2 × 3 × 5 detectors × 5 seeds × 50 × 8 ≈ 60,000 window scorings, minutes on the CPU. Output `results/hidden_size.csv`.
 
-**Done when** `results/instances.parquet`, `main_results.csv` and `false_alarms.csv` exist and the counts match §4.3.
+**Done when** `results/instances.parquet`, `main_results.csv`, `false_alarms.csv` and `hidden_size.csv` exist and the counts match §4.3.
 
 ### WP8. Side check on the dataset's own attacks (extension, 1 day)
 
@@ -292,7 +295,8 @@ Replay (6 sets) and WP8; R6 (steering vs yaw, single-track model as in SAID [7])
 ### 6.1 Outcomes
 
 - **Primary outcome:** detection (yes/no) of an attack instance at the frozen threshold.
-- **Secondary:** delay to first alarm; AUROC per set; false-alarm events per hour on normal dump6 and dump7.
+- **Secondary:** delay to first alarm; AUROC per set; false-alarm events per hour on normal dump6 and dump7, also given as expected time between false alarms (Urbina [N8] §4).
+- **Security outcome (RQ5):** largest hidden attack size per detector and target at L4 (T7.5), in σ_s units and physical units, median over instances with a bootstrap 95% interval. Smaller is better for the defender. Detection by attacker level (RQ4) is read from the primary outcome grouped by the level column.
 
 ### 6.2 Primary contrasts and the "gain is real" rule
 
@@ -323,7 +327,7 @@ Threshold percentile (99.5, 99.95); window length (0.5 s, 2 s); dropping one rel
 
 ### 6.6 How to write each RQ answer
 
-One paragraph each, only what the tables support. RQ1: compare in words with [13] (F1 +1.88 points on simulated platoons); never in one table. RQ2: say whether N11's expectation (loss-only adds little) held. RQ3: compare with the pattern in N11 and [8]. RQ4: attacks nobody detected; attacks only non-physics detectors caught; the largest undetected consistent edit.
+One paragraph each, only what the tables support. RQ1: compare in words with [13] (F1 +1.88 points on simulated platoons); never in one table. RQ2: say whether N11's expectation (loss-only adds little) held. RQ3: compare with the pattern in N11 and [8]. RQ4: for each level L0 to L3, which detectors still catch it; attacks nobody detected; attacks only non-physics detectors caught; the largest undetected consistent edit. RQ5: rank the placements by hidden attack size at L4 and say how much each placement shrinks what the attacker can hide compared with D2. Compare in words with [N8] and SAVIOR (physics-only, other domains); never in one table.
 
 ## 7. Test plan
 

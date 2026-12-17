@@ -16,14 +16,15 @@ CSE 4531 Computer Security research project, UIU, Fall 2026.
 
 **The whole method on one page:** [docs/methodology/figures/can-pinn-methodology.pdf](docs/methodology/figures/can-pinn-methodology.pdf). All diagrams and sheets: [docs/methodology/methodology.md](docs/methodology/methodology.md).
 
-## Status (2026-12-15)
+## Status (2026-12-18)
 
 | Area | State |
 |---|---|
 | Stage 1 proposal | Presented 2026-11-22 |
 | Stage 2 literature review and locked method | Done: screen of 136 abstracts, 22 papers read in full, gap analysis, research narrowed, method figure |
 | Full-text review | Done 2026-12-14: 15 papers re-read in full, 8 statements about sources corrected, 15 plan problems found (10 fixed; the other 5 decided 2026-12-15) ([research/full_text_review_2026-12-14.md](research/full_text_review_2026-12-14.md)) |
-| References | 25 of 30 papers held as local PDFs ([references/README.md](references/README.md)) |
+| References | 26 of 31 papers held as local PDFs; Longari et al. added and [13] restored 2026-12-18 ([references/README.md](references/README.md)) |
+| Gap reassessment and security framing | Done 2026-12-17: 23 held papers reviewed (20 in full), gaps re-checked, framing approved: an attacker-knowledge ladder (L0 to L4) with RQ5 on the largest hidden attack ([research/gap_reassessment_2026-12-17.md](research/gap_reassessment_2026-12-17.md), [knowledge graph](research/knowledge_graph/)) |
 | Implementation plan | Done: [implementation_plan.md](implementation_plan.md), revised 2026-12-14 |
 | Methodology diagrams and sheets | Done: one-page method, 18-step overview, detector architecture, four detailed phase pages, equations, words, questions and answers ([docs/methodology/](docs/methodology/methodology.md)) |
 | Data | Downloaded and checked; in this workspace under `data/signal/` since 2026-12-03 |
