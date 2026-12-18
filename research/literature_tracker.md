@@ -84,7 +84,7 @@
 | [4] | SynCAN, ROAD | None | Percentile, FPR cap 0.1–1% | No | not reported | SynCAN masquerade TPR 0.43–0.69 (Table III) |
 | [7] | Sim, testbed, real | Rules | Safety constants | Is one | not reported | FN < 5%, no FP on tested messages (Table 8) |
 | [8] | Real traces + CarSim | Fitted physics structure | Training-error margin | Is one, vs EVAD and LSTM | not reported | LSTM < 30.7% TPR at ~4% FPR (§7.3.2) |
-| N2 | Real moving van | Speed–RPM correlation | not stated | Is one, vs k-means/HMM | not reported | Correlation separates states (Table 2) |
+| N2 | Real moving van | Speed–RPM correlation (one r per log) | none (no window or threshold) | Is one, vs k-means/HMM | not reported | Correlation separates logs (Table 3); k-means/HMM false alarms (Tables 4–5) |
 | [13] | Sim platoon + rig | Loss and score | F1-optimal, labelled | No | not reported | F1 93.86 → 95.74% (Table III) |
 | N3 | Real Safety Pilot, injected | Decision cascade | F1-tuned | Yes (Kalman) | 95% CI, 10 runs | Hybrid +0.4 to 2.2 F1 over CNN (Table 1.6, dissertation) |
 | N4 | ICS testbed | Inputs | Max PA-F1, evaluation split | MaxZ-only row | single run | PA-F1 0.6687 → 0.7343 (Table 4) |
@@ -120,14 +120,15 @@
 
 | # | Item | Why | Status |
 |---|---|---|---|
-| 1 | Gao et al., KBS 2025, through a library | Last unread novelty risk on learned signal relations | Open |
-| 2 | N13 Seyedin & Becker full text | Only other learner on X-CANIDS; closest loss-side prior | Open |
+| 1 | Gao et al., KBS 2025, through a library | Last unread novelty risk on learned signal relations | Open; moved before coding (WP0 I11), 2026-12-15 |
+| 2 | N13 Seyedin & Becker full text | Only other learner on X-CANIDS; closest loss-side prior | Open; moved before coding (WP0 I12), 2026-12-15 |
 | 3 | N9 Rajapaksha survey in a browser | Needed before citing any section | Open |
 | 4 | N3 journal version vs dissertation table values | Values came from a scrambled PDF layer | Open |
 | 5 | CITA calibration data and level | Abstract only | Open |
 | 6 | [15], [16] full text through a library | Paywalled; abstract-level only | Open |
 | 7 | One IEEE Xplore / Scopus search with the gap-analysis terms | Field-wide novelty unverified | Open (before Stage 4) |
 | 8 | Metadata: N1 authors; N2 volume and year; [14] venue | Citations | Open |
+| 9 | N14 arXiv file re-rendered (new SHA-256 `17792ea1bc1e`); Lemma 4.1 and Thm 4.3 numbers unchanged | Locators | Checked 2026-12-14 |
 
 ## 8. Change log
 
@@ -136,4 +137,5 @@
 | 2026-11-23 | Tracker created from the 17 project sources; [13] rechecked against the local PDF. |
 | 2026-11-23 | Systematic screen of 136 abstracts. Core reset to 20 papers + DBC; [9], [10] dropped, [12] replaced by N10, [5], [6], [17] to reserve. |
 | 2026-11-30 | Full-text gap analysis: 22 papers read in full or close substitute, 10 by abstract. Added to core: N11 PIWAD (from reserve), N12 Mairaj ud din & Ahmed (new), N13 Seyedin & Becker (new), N14 Pasqualetti et al. (from reserve). Read levels updated. Confirmed [3] uses the HCRL log, not X-CANIDS. Gap coverage rewritten. |
+| 2026-12-14 | Full-text review ([full_text_review_2026-12-14.md](full_text_review_2026-12-14.md)): 15 papers re-read in full. Corrected: [1] Fig. 6 (Conv1D, not fully connected, weakest); [3] uses 10 signals from about 6.5 min; [8] FPR < 0.5% needs a 50-sample filter and its LSTM baseline was also run on real traces; N2 locator Tables 3–5; N11 Table VI already compares physics inputs alone with no physics. |
 | 2026-11-30 | Downloaded the open-access copies of the core and five reserve papers to `references/pdf/` (not in Git; manifest in `references/README.md`). 25 of 30 held; N1 and N9 need a browser; N13, [15], [16] closed. |

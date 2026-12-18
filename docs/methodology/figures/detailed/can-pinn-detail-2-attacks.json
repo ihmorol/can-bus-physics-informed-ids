@@ -1,0 +1,339 @@
+{
+  "name": "can-pinn-detail-2-attacks",
+  "title": "Phase 2: attack sets",
+  "page": "a4-landscape",
+  "writing": {
+    "forbid_dashes": true,
+    "banned_words": [
+      "delve",
+      "moreover",
+      "furthermore",
+      "underscore",
+      "leverage",
+      "utilize",
+      "seamless",
+      "robust",
+      "comprehensive",
+      "pivotal",
+      "transformative",
+      "tapestry",
+      "synergy",
+      "supervisor",
+      "committee"
+    ],
+    "max_title_words": 5
+  },
+  "caption": "Phase 2 builds 55 attack sets as edits to the values of the held-out recording dump6, all on the same time slots, from single-signal tampering to attackers who keep the physics consistent.",
+  "elements": [
+    {
+      "type": "box",
+      "id": "hdr",
+      "x": 46,
+      "y": 16,
+      "w": 1108,
+      "h": 76,
+      "tone": "peach",
+      "title": "Phase 2: attack sets",
+      "size": 12,
+      "lines": [
+        "Edit values in normal dump6 only; message timing stays as recorded. Attack specs are saved and edited copies rebuilt on demand.",
+        "Sizes, targets and slots are fixed before any detector score exists; one seed (20261130) places every attack."
+      ]
+    },
+    {
+      "type": "group",
+      "id": "ga",
+      "x": 46,
+      "y": 124,
+      "w": 1108,
+      "h": 114,
+      "tab": "Units and slots"
+    },
+    {
+      "type": "row",
+      "y": 146,
+      "h": 76,
+      "x0": 66,
+      "x1": 1134,
+      "gap": 24,
+      "items": [
+        {
+          "type": "box",
+          "id": "unit",
+          "tone": "peach",
+          "title": "Noise unit",
+          "size": 12,
+          "lines": [
+            "*σ*_{s} = 1.4826 × MAD around 1 s mean",
+            "at least one DBC step (train rows)"
+          ],
+          "number": 1
+        },
+        {
+          "type": "box",
+          "id": "slots",
+          "tone": "peach",
+          "title": "Attack slots",
+          "size": 12,
+          "lines": [
+            "10 s, all at ≥ 5 km/h",
+            "≥ 30 s apart, ≤ ¼ of dump6"
+          ],
+          "number": 2
+        },
+        {
+          "type": "box",
+          "id": "pair",
+          "tone": "peach",
+          "title": "Same slots everywhere",
+          "size": 12,
+          "lines": [
+            "drawn once, seed 20261130",
+            "paired across all 55 sets"
+          ],
+          "number": 3
+        },
+        {
+          "type": "box",
+          "id": "targets",
+          "tone": "peach",
+          "title": "Six targets",
+          "size": 12,
+          "lines": [
+            "wheel FL, dash speed, accel, yaw",
+            "rpm; TEMP_ENG as the control"
+          ],
+          "number": 4
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "gb",
+      "x": 46,
+      "y": 274,
+      "w": 1108,
+      "h": 114,
+      "tab": "Single signal and message"
+    },
+    {
+      "type": "row",
+      "y": 296,
+      "h": 76,
+      "x0": 66,
+      "x1": 1134,
+      "gap": 24,
+      "items": [
+        {
+          "type": "box",
+          "id": "single",
+          "tone": "purple",
+          "title": "Single signal",
+          "size": 12,
+          "lines": [
+            "offset Δ, drift 0 to Δ, freeze",
+            "Δ = 3, 10, 30 × *σ*_{s}"
+          ],
+          "number": 5
+        },
+        {
+          "type": "box",
+          "id": "whole",
+          "tone": "purple",
+          "title": "Whole message",
+          "size": 12,
+          "lines": [
+            "same edit on all four wheels",
+            "other units left untouched"
+          ],
+          "number": 6
+        },
+        {
+          "type": "box",
+          "id": "replay",
+          "tone": "gray",
+          "title": "Replay (extension)",
+          "size": 12,
+          "lines": [
+            "earlier dump6 values copied in",
+            "6 sets, outside the core 55"
+          ],
+          "number": 7
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "gc",
+      "x": 46,
+      "y": 424,
+      "w": 1108,
+      "h": 114,
+      "tab": "Consistent groups (RQ4)"
+    },
+    {
+      "type": "row",
+      "y": 446,
+      "h": 76,
+      "x0": 66,
+      "x1": 1134,
+      "gap": 24,
+      "items": [
+        {
+          "type": "box",
+          "id": "full",
+          "tone": "purple",
+          "title": "Full group",
+          "size": 12,
+          "lines": [
+            "speeds, rpm, accel, yaw × *f*",
+            "lateral accel × *f*^{2}"
+          ],
+          "number": 8
+        },
+        {
+          "type": "box",
+          "id": "partial",
+          "tone": "purple",
+          "title": "Partial group",
+          "size": 12,
+          "lines": [
+            "as box 8, VS_TCU untouched",
+            "*f* = 1.02, 1.05, 1.10"
+          ],
+          "number": 9
+        },
+        {
+          "type": "box",
+          "id": "reach",
+          "tone": "gray",
+          "title": "Strong attacker",
+          "size": 12,
+          "lines": [
+            "masquerades five units: WHL_SPD11,",
+            "CLU11, EMS11, TCU12, ESP12"
+          ],
+          "number": 10
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "gd",
+      "x": 46,
+      "y": 574,
+      "w": 1108,
+      "h": 136,
+      "tab": "Finish and test"
+    },
+    {
+      "type": "row",
+      "y": 596,
+      "h": 76,
+      "x0": 66,
+      "x1": 1134,
+      "gap": 24,
+      "items": [
+        {
+          "type": "box",
+          "id": "grid",
+          "tone": "cyan",
+          "title": "Round and clip",
+          "size": 12,
+          "lines": [
+            "each edited value to its DBC step",
+            "then to its legal range"
+          ],
+          "number": 11
+        },
+        {
+          "type": "box",
+          "id": "specs",
+          "tone": "cyan",
+          "title": "Labels and specs",
+          "size": 12,
+          "lines": [
+            "label = edited rows exactly",
+            "index.csv, one row per set"
+          ],
+          "number": 12
+        },
+        {
+          "type": "diamond",
+          "id": "tests",
+          "w": 220,
+          "title": "Injector tests pass?",
+          "lines": [
+            "untouched rows identical"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "out",
+          "tone": "orange",
+          "title": "55 attack sets",
+          "size": 12,
+          "lines": [
+            "36 offset and drift, 6 freeze",
+            "7 whole message, 3 + 3 group"
+          ],
+          "number": 13,
+          "thick": true,
+          "no_arrow_in": true
+        }
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "tests.right",
+      "to": "out.left",
+      "label": "YES",
+      "label_at": "middle",
+      "label_side": "above"
+    },
+    {
+      "type": "arrow",
+      "from": "tests.bottom",
+      "to": "grid.bottom",
+      "label": "NO: fix the injector",
+      "label_at": [
+        560,
+        688
+      ],
+      "label_anchor": "middle"
+    },
+    {
+      "type": "arrow",
+      "from": "targets.bottom",
+      "to": "single.top@0.8",
+      "via_y": 256
+    },
+    {
+      "type": "arrow",
+      "from": "replay.bottom",
+      "to": "full.top@0.8",
+      "via_y": 406
+    },
+    {
+      "type": "arrow",
+      "from": "reach.bottom",
+      "to": "grid.top@0.8",
+      "via_y": 556
+    },
+    {
+      "type": "box",
+      "id": "note",
+      "x": 46,
+      "y": 742,
+      "w": 1108,
+      "h": 76,
+      "tone": "gray",
+      "title": "Limits stated in the paper",
+      "size": 12,
+      "lines": [
+        "Edits to a recording: the car does not react to them. The full group needs control of five units, a strong attacker.",
+        "If R2 keeps a slope term, the group attack scales only the motion part of the accelerometer, not gravity."
+      ]
+    }
+  ]
+}

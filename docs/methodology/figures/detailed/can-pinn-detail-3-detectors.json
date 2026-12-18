@@ -1,0 +1,328 @@
+{
+  "name": "can-pinn-detail-3-detectors",
+  "title": "Phase 3: detectors and training",
+  "page": "a4-landscape",
+  "writing": {
+    "forbid_dashes": true,
+    "banned_words": [
+      "delve",
+      "moreover",
+      "furthermore",
+      "underscore",
+      "leverage",
+      "utilize",
+      "seamless",
+      "robust",
+      "comprehensive",
+      "pivotal",
+      "transformative",
+      "tapestry",
+      "synergy",
+      "supervisor",
+      "committee"
+    ],
+    "max_title_words": 5
+  },
+  "caption": "Phase 3 builds the windows and the physics score D1, makes every choice on validation data only, and trains the three autoencoder versions D2, D3 and D4 with five seeds.",
+  "elements": [
+    {
+      "type": "box",
+      "id": "hdr",
+      "x": 46,
+      "y": 16,
+      "w": 1108,
+      "h": 76,
+      "tone": "peach",
+      "title": "Phase 3: detectors and training",
+      "size": 12,
+      "lines": [
+        "Build windows, compute D1, then train D2 to D4 on dump1 to 4 with five seeds; every setting is chosen on dump5 only.",
+        "Decided 2026-12-15: worst-signal score for D2 to D4, three context channels, Conv1D backbone."
+      ]
+    },
+    {
+      "type": "group",
+      "id": "ga",
+      "x": 46,
+      "y": 124,
+      "w": 1108,
+      "h": 114,
+      "tab": "Windows and D1"
+    },
+    {
+      "type": "row",
+      "y": 146,
+      "h": 76,
+      "x0": 66,
+      "x1": 1134,
+      "gap": 24,
+      "items": [
+        {
+          "type": "box",
+          "id": "win",
+          "tone": "blue",
+          "title": "Windows",
+          "size": 12,
+          "lines": [
+            "1 s trailing, a new one every 0.1 s",
+            "every 4th row (20 ms): 50 × ~17"
+          ],
+          "number": 1
+        },
+        {
+          "type": "box",
+          "id": "scale",
+          "tone": "gray",
+          "title": "Scaling",
+          "size": 12,
+          "lines": [
+            "signals: train mean and std",
+            "residuals: train median and MAD"
+          ],
+          "number": 2
+        },
+        {
+          "type": "box",
+          "id": "d1",
+          "tone": "blue",
+          "title": "D1 score",
+          "size": 12,
+          "lines": [
+            "largest scaled residual, 1 s mean",
+            "read at each window end"
+          ],
+          "number": 3
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "gb",
+      "x": 46,
+      "y": 274,
+      "w": 1108,
+      "h": 114,
+      "tab": "Choose on dump5 only"
+    },
+    {
+      "type": "row",
+      "y": 296,
+      "h": 76,
+      "x0": 66,
+      "x1": 1134,
+      "gap": 24,
+      "items": [
+        {
+          "type": "box",
+          "id": "bb",
+          "tone": "cyan",
+          "title": "Backbone",
+          "size": 12,
+          "lines": [
+            "Conv1D, kept for CPU cost",
+            "no GRU check (a stated limit)"
+          ],
+          "number": 4
+        },
+        {
+          "type": "box",
+          "id": "size",
+          "tone": "cyan",
+          "title": "D3 size match",
+          "size": 12,
+          "lines": [
+            "first layer shrunk if needed",
+            "weights within 5% of D2"
+          ],
+          "number": 5
+        },
+        {
+          "type": "box",
+          "id": "lam",
+          "tone": "purple",
+          "title": "D4 penalty grid",
+          "size": 12,
+          "lines": [
+            "*λ* = 0.1, 0.3, 1, 3 × 5 seeds",
+            "largest within 10% of D2 error"
+          ],
+          "number": 6
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "gc",
+      "x": 46,
+      "y": 424,
+      "w": 1108,
+      "h": 136,
+      "tab": "Train, repeat for 5 seeds"
+    },
+    {
+      "type": "row",
+      "y": 446,
+      "h": 76,
+      "x0": 66,
+      "x1": 1134,
+      "gap": 24,
+      "items": [
+        {
+          "type": "box",
+          "id": "train",
+          "tone": "green",
+          "title": "Train D2 to D4",
+          "size": 12,
+          "lines": [
+            "Adam, start 10^{−3}, dump1 to 4",
+            "stop on dump5 error, patience 10"
+          ],
+          "number": 7
+        },
+        {
+          "type": "box",
+          "id": "ramp",
+          "tone": "green",
+          "title": "D4 penalty ramp",
+          "size": 12,
+          "lines": [
+            "*λ* from 0 over first 20%",
+            "on rebuilt signals, masked rows out"
+          ],
+          "number": 8
+        },
+        {
+          "type": "diamond",
+          "id": "seeds",
+          "w": 200,
+          "title": "All seeds done?",
+          "lines": [
+            "seeds 0 to 4"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "models",
+          "tone": "orange",
+          "title": "Saved models",
+          "size": 12,
+          "lines": [
+            "15 models + the *λ* grid",
+            "training log and run manifest"
+          ],
+          "number": 9,
+          "thick": true,
+          "no_arrow_in": true
+        }
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "seeds.right",
+      "to": "models.left",
+      "label": "YES",
+      "label_at": "middle",
+      "label_side": "above"
+    },
+    {
+      "type": "arrow",
+      "from": "seeds.bottom",
+      "to": "train.bottom",
+      "style": "loop",
+      "label": "NO: next seed",
+      "label_at": [
+        400,
+        538
+      ],
+      "label_anchor": "middle"
+    },
+    {
+      "type": "group",
+      "id": "gd",
+      "x": 46,
+      "y": 596,
+      "w": 1108,
+      "h": 114,
+      "tab": "Report on dump5"
+    },
+    {
+      "type": "row",
+      "y": 618,
+      "h": 76,
+      "x0": 66,
+      "x1": 1134,
+      "gap": 24,
+      "items": [
+        {
+          "type": "box",
+          "id": "table",
+          "tone": "gray",
+          "title": "Training table",
+          "size": 12,
+          "lines": [
+            "parameters, dump5 error, penalty",
+            "mean ± SD over the 5 seeds"
+          ],
+          "number": 10
+        },
+        {
+          "type": "box",
+          "id": "finding",
+          "tone": "gray",
+          "title": "Penalty finding",
+          "size": 12,
+          "lines": [
+            "D4 penalty equal to D2's",
+            "is a finding, not a bug"
+          ],
+          "number": 11
+        },
+        {
+          "type": "box",
+          "id": "spread",
+          "tone": "gray",
+          "title": "Seed spread",
+          "size": 12,
+          "lines": [
+            "report it in full",
+            "never keep only the best seed"
+          ],
+          "number": 12
+        }
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "d1.bottom",
+      "to": "bb.top@0.8",
+      "via_y": 256
+    },
+    {
+      "type": "arrow",
+      "from": "lam.bottom",
+      "to": "train.top@0.93",
+      "via_y": 406
+    },
+    {
+      "type": "arrow",
+      "from": "models.bottom",
+      "to": "table.top@0.8",
+      "via_y": 578
+    },
+    {
+      "type": "box",
+      "id": "note",
+      "x": 46,
+      "y": 742,
+      "w": 1108,
+      "h": 76,
+      "tone": "gray",
+      "title": "What stays fixed",
+      "size": 12,
+      "lines": [
+        "One backbone, one window, the same signals and seeds for D2, D3 and D4: only the place of the physics changes.",
+        "D1 and D5 need no training. Scores of dump6 do not exist yet; they appear only after the thresholds are frozen."
+      ]
+    }
+  ]
+}

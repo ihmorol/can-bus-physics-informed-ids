@@ -20,17 +20,17 @@ A car's signals obey physics: the four wheel speeds agree with vehicle speed, tu
 | Learned "physical relations" | Digital twin [3] (HCRL log), Seyedin & Becker [N13] (X-CANIDS) | No (learned) | Yes | Yes | No |
 | Physics rule checkers | SAID [7], CADD [8] | Yes | No / fitted | Yes, own vehicles | n/a |
 | Physics + learning, vehicles | Philip et al. [13], Vyas [16], Guo [15], van Wyk [N3] | Yes | Yes | No (sim, HIL) or 3 signals [N3] | No |
-| Physics + learning, other plants | PIWAD [N11], Zideh & Solanki [N5], Chahine & Noura [N4] | Yes | Yes | No | Mixed; input and loss weight ablated, never one place alone [N11] |
+| Physics + learning, other plants | PIWAD [N11], Zideh & Solanki [N5], Chahine & Noura [N4] | Yes | Yes | No | Inputs alone vs none vs physics only in [N11] Table VI, with labelled thresholds; no loss-only arm |
 
 **Also already done, so not claimed:** physics-only vs learned detectors in one study [8][N3][N11]; thresholds from attack-free data [1]; attackers that keep relations consistent, in industrial control [N7] and simulation [N12].
 
 ## 3. Gap (within the 32 papers read)
 
-1. **Placement.** No comparison of physics as inputs vs as a training penalty vs as a fused score inside one detector.
+1. **Placement.** No comparison of physics as a training penalty alone against physics as inputs and as a fused score inside one detector, at one false-alarm budget ([N11] compares inputs alone with no physics, but has no loss-only arm and uses labelled thresholds).
 2. **Explicit vehicle equations on public real-car CAN.** Learners on real Hyundai logs use learned relations only [3][N13].
 3. **Consistent attacker on recorded CAN data.** Consistent attackers have been tested in ICS [N7] and simulation [N12], not on recorded CAN against physics-informed detectors.
 
-Gao et al. (KBS 2025) and [N13] could not be read in full; both are checked before Stage 4.
+Gao et al. (KBS 2025) and [N13] could not be read in full; both are read before any code is written.
 
 ## 4. Research questions
 
@@ -39,7 +39,7 @@ Gao et al. (KBS 2025) and [N13] could not be read in full; both are checked befo
 - **RQ3.** Does the physics-only detector match the best learned one?
 - **RQ4.** Which attacks evade every physics-using detector, and why?
 
-Expectations from the literature, to be checked rather than defended: physics-only is strong [N11][8]; a training penalty adds little because it cannot act on tampered test inputs [N11]; a fully consistent attack evades physics by construction [N14]. "No gain" is an acceptable result.
+Expectations from the literature, to be checked rather than defended: physics-only is strong [N11][8]; a training penalty adds little because it cannot act on tampered test inputs [N11]; a fully consistent attack evades the physics-only check by construction [N14], and evades the learned detectors only if every channel they see is edited consistently [N11]. "No gain" is an acceptable result.
 
 ## 5. Data
 
@@ -82,11 +82,11 @@ Figure 1 (`proposal/figures/methodology_flowchart.pdf`) shows the process. Five 
 | Risk | Handling |
 |---|---|
 | A relation fails on this car | Masks for slopes, slip, gear changes and low speed; drop failures; R1 alone still allows the study |
-| Weak baseline inflates the physics gain | 1D convolutional autoencoder, since [1] found a fully connected one weakest |
+| Weak baseline inflates the physics gain | Per-signal error scoring as in [1]; a small 1D convolutional autoencoder kept for CPU cost and stated as a limitation ([1] found its BiLSTM best and its 1D convolutional version weakest) |
 | Physics adds nothing | Report it; RQ2–RQ4 still give results |
 | Edited recordings are not real attacks | Stated as a limit, as in [1][3] |
 | One car, community DBC | No claim about other vehicles |
-| An unread paper did the same | Read Gao et al. and [N13] before Stage 4; reposition as replication if needed |
+| An unread paper did the same | Read Gao et al. and [N13] before coding; reposition as replication if needed |
 
 **Out of scope:** hardware, simulators, real-time deployment, strict PINNs, testing physics under distribution shift. **Cost:** none (public data, free software, CPU laptop).
 

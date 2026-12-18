@@ -2,25 +2,34 @@
 
 CSE 4531 Computer Security research project, UIU, Fall 2026.
 
+## Watch first: the whole project in 18 minutes
+
+[![Explainer video: Where should physics go? (17 min 45 s). Click to play.](docs/explainer-video/poster.jpg)](docs/explainer-video/where-should-physics-go.mp4)
+
+**[▶ Play the explainer video](docs/explainer-video/where-should-physics-go.mp4)** (17:45, 720p, 28 MB MP4). In plain words it covers the problem, the papers we read, the method, the tests and where the project stands. The status in the video is as of 15 December 2026: its status scene (S15) still lists the five choices as open, although they were decided that day ([decisions.md](decisions.md)). Narration text: [script.md](docs/explainer-video/script.md).
+
 **The one question we are answering (revised 2026-11-30):**
 
 > On a public real-car CAN dataset, at one false-alarm budget fixed on normal driving, does adding explicit physical relations to an autoencoder detector catch more signal-tampering attacks, and does it matter whether the physics enters as extra inputs, as a training penalty, or as a separate check fused with the autoencoder?
 
 **Where this sits.** Physics-informed attack detection already exists, in cars, platoons, power grids and water systems. So do physics-only baselines and thresholds set on attack-free data. What we did not find, after reading 22 papers in full, is a comparison of *where* the physics goes inside one detector. That comparison is our contribution, together with an attacker who keeps the physics consistent on recorded CAN data. Reasons and sources: [research/gap_analysis/gap_analysis.md](research/gap_analysis/gap_analysis.md) and [decisions.md](decisions.md).
 
-**The whole method on one page:** [proposal/figures/methodology_flowchart.pdf](proposal/figures/methodology_flowchart.pdf).
+**The whole method on one page:** [docs/methodology/figures/can-pinn-methodology.pdf](docs/methodology/figures/can-pinn-methodology.pdf). All diagrams and sheets: [docs/methodology/methodology.md](docs/methodology/methodology.md).
 
-## Status (2026-11-30)
+## Status (2026-12-15)
 
 | Area | State |
 |---|---|
 | Stage 1 proposal | Presented 2026-11-22 |
 | Stage 2 literature review and locked method | Done: screen of 136 abstracts, 22 papers read in full, gap analysis, research narrowed, method figure |
+| Full-text review | Done 2026-12-14: 15 papers re-read in full, 8 statements about sources corrected, 15 plan problems found (10 fixed; the other 5 decided 2026-12-15) ([research/full_text_review_2026-12-14.md](research/full_text_review_2026-12-14.md)) |
 | References | 25 of 30 papers held as local PDFs ([references/README.md](references/README.md)) |
-| Implementation plan | Done: [implementation_plan.md](implementation_plan.md) |
-| Data | Downloaded and checked on 2026-11-16 on another drive; not yet copied to this workspace |
+| Implementation plan | Done: [implementation_plan.md](implementation_plan.md), revised 2026-12-14 |
+| Methodology diagrams and sheets | Done: one-page method, 18-step overview, detector architecture, four detailed phase pages, equations, words, questions and answers ([docs/methodology/](docs/methodology/methodology.md)) |
+| Data | Downloaded and checked; in this workspace under `data/signal/` since 2026-12-03 |
 | Code | Only the data inventory (`src/inventory.py`). No detector built, no experiment run |
-| **Next** | **Stage 3: implementation with preliminary results** (tasks below) |
+| Open choices | Decided 2026-12-15: the five from the review plus three more (framing, when to read the two unread papers, schedule). See [decisions.md](decisions.md) |
+| **Next** | **Stage 3: implementation with preliminary results** (9 marks; tasks below). First: read the two papers that could overlap with us (task 0.6) |
 
 ## Next tasks, in order
 
@@ -34,6 +43,7 @@ Each task points to its work package (WP) in [implementation_plan.md](implementa
 - 0.3 Count time in gears 3–7 in dump1–4, and the usable 40 s attack slots in dump6 (speed ≥ 5 km/h only, no scores).
 - 0.4 Ask the instructor for the Stage 3 and Stage 4 dates, and whether a code demo is expected.
 - 0.5 Open CANival (N1) and the Rajapaksha survey (N9) in a browser and save them to `references/pdf/`.
+- 0.6 Get Gao et al. (KBS 2025) and Seyedin & Becker (N13, ETFA 2026) through the UIU library and read them. If either already compares where physics goes in a CAN detector, log it in `decisions.md` and reposition the project as a replication (plan WP0 I11–I12, §9) before writing code.
 - Output: `results/data_facts.md`.
 
 **1. Set up (WP1, half a day)**
@@ -60,12 +70,12 @@ Each task points to its work package (WP) in [implementation_plan.md](implementa
 
 **4. D1 and the windows (WP4, 1–2 days)**
 - 4.1 D1 score: robust-scaled residuals, the maximum over relations, a 1 s trailing mean. Record which relation fired.
-- 4.2 Build trailing 1 s windows (0.1 s step, 20 ms subsampling) with scaling from training data only.
+- 4.2 Build trailing 1 s windows (0.1 s step, 20 ms subsampling) of about 17 signals: the physics signals, `TEMP_ENG`, and the context signals `SAS_Angle`, `TPS` and `BRAKE_ACT`, which no attack edits. Scale with training data only.
 
 ### Week 3: train the learned detectors
 
 **5. D2, D3, D4 (WP5, 3–4 days, mostly CPU time)**
-- 5.1 D2: the 1D convolutional autoencoder. D3: D2 plus residual input channels, with the same weight count (within 5%). D4: D2 plus a physics penalty on the reconstructed signals, scored by reconstruction only.
+- 5.1 D2: the 1D convolutional autoencoder, scored by its worst signal (each signal's error divided by its normal error level, then the largest). D3: D2 plus residual input channels, with the same weight count (within 5%). D4: D2 plus a physics penalty on the reconstructed signals, scored by reconstruction only.
 - 5.2 Train 5 seeds each. For D4, also run the λ grid {0.1, 0.3, 1, 3} and choose λ on dump5 only.
 - 5.3 Table of dump5 reconstruction error and physics penalty for D2–D4.
 
@@ -84,7 +94,7 @@ Each task points to its work package (WP) in [implementation_plan.md](implementa
 ### Week 5: analyse, which is the Stage 3 deliverable
 
 **8. Analysis (WP9, 3 days)**
-- 8.1 Primary contrasts D3, D4, D5 vs D2, pooled over single-signal attacks on related targets. Bootstrap CI over attack slots, seed SD, Holm's correction (plan §6.2).
+- 8.1 Primary contrasts D3, D4, D5 vs D2, pooled over single-signal attacks on related targets; RQ3 is D1 vs D5. Bootstrap CI over attack slots, seed SD, Holm's correction (plan §6.2).
 - 8.2 Tables and figures 1–6 (plan §6.4): by shape and size, by target, group attacks, which relation fired, a forest plot, example time plots.
 - 8.3 Answer RQ1–RQ4 in `results/analysis.md`; every sentence points to a table row.
 - 8.4 Stage 3 update: method plus preliminary results. If time runs short, the minimum is D1, D2, D3 and D5, offset and drift attacks, and 3 seeds (plan §8).
@@ -95,7 +105,6 @@ Each task points to its work package (WP) in [implementation_plan.md](implementa
 - The side check on the dataset's own attacks; replay; R6 (steering vs yaw); CUSUM D1; rotating the test recording; a recurrent backbone; sensitivity checks.
 
 **10. Close the verification queue (plan §10)**
-- Read Gao et al. (KBS 2025) and Seyedin & Becker (N13) through the library.
 - Check van Wyk's journal version against the dissertation (N3), and confirm CITA's calibration.
 - Run one IEEE Xplore and Scopus search with the gap terms. Update the gap wording if anything turns up.
 
@@ -110,9 +119,11 @@ Each task points to its work package (WP) in [implementation_plan.md](implementa
 | [implementation_plan.md](implementation_plan.md) | **Doing the project:** the evidence behind each design choice, the pipeline and code layout, the work packages, the analysis plan fixed before any results, tests, schedule and risks. |
 | [project_proposal.md](project_proposal.md) | **Understanding the project:** motivation, related work, gap, research questions, scope, data, method, evaluation, sources, and what we may and may not claim. |
 | [proposal/proposal_v3.md](proposal/proposal_v3.md) | The 2–3 page proposal for Stage 2 (a short version of the file above). |
-| [proposal/figures/methodology_flowchart.pdf](proposal/figures/methodology_flowchart.pdf) | The method on one page. Also `.svg`, `.html`, `-preview.png`, and the `.json` spec (built with the `methodology-flowchart` skill). |
+| [docs/methodology/](docs/methodology/methodology.md) | **All method diagrams and sheets**, A4, each with its `.json` spec: [one-page method](docs/methodology/figures/can-pinn-methodology.pdf), [18-step overview](docs/methodology/figures/can-pinn-overview.pdf), [detector architecture](docs/methodology/figures/can-pinn-architecture.pdf), four [detailed phase pages](docs/methodology/figures/detailed/), [equations and values](docs/methodology/figures/can-pinn-equations.pdf) (2 pages), [words and symbols](docs/methodology/figures/can-pinn-terms.pdf) (1 page), [questions and answers](docs/methodology/figures/can-pinn-answers.pdf) (4 pages), and [Mermaid flowcharts](docs/methodology/flowcharts.md). Index and box-by-box tables: [methodology.md](docs/methodology/methodology.md). |
+| [proposal/figures/methodology_flowchart.pdf](proposal/figures/methodology_flowchart.pdf) | The one-page method as submitted with the Stage 2 proposal (kept as a record; the current version is in `docs/methodology/`). |
+| [research/full_text_review_2026-12-14.md](research/full_text_review_2026-12-14.md) | **Full-text review**: what 15 papers really say, corrected statements, problems in the plan with fixes, and the choices it left open (decided 2026-12-15). |
 | [literature_review.md](literature_review.md) | The Stage 2 literature review, built from full-text reading. |
-| [glossary.md](glossary.md) | Plain explanations of every technical term. |
+| [glossary.md](glossary.md) | Plain explanations of every technical term. Section 0 decodes the short labels (D3, R2, P11, N13, WP5 and so on). |
 | [decisions.md](decisions.md) | Log of every data finding and every changed choice, with reasons. |
 | [references/README.md](references/README.md) | The papers as local PDFs: download script, versions, links, checksums, and which ones need the library. |
 | [research/gap_analysis/gap_analysis.md](research/gap_analysis/gap_analysis.md) | Full-text gap analysis: which claims stand, are narrowed or fall, and the gaps that remain. Evidence notes with page locators are in [extractions/](research/gap_analysis/extractions/). |

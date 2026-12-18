@@ -1,0 +1,394 @@
+{
+  "name": "can-pinn-architecture",
+  "title": "One window through the five detectors",
+  "caption": "Every 0.1 s one 1 s window is scored by five detectors that differ only in where explicit vehicle physics enters: it is the score (D1), it is absent (D2), it is an input (D3), it is in the training loss only (D4), or it is fused into the score (D5).",
+  "page": "a4-landscape",
+  "writing": {
+    "forbid_dashes": true,
+    "banned_words": [
+      "delve",
+      "moreover",
+      "furthermore",
+      "underscore",
+      "leverage",
+      "utilize",
+      "seamless",
+      "robust",
+      "comprehensive",
+      "pivotal",
+      "transformative",
+      "tapestry",
+      "synergy",
+      "supervisor",
+      "committee"
+    ],
+    "max_title_words": 5
+  },
+  "elements": [
+    {
+      "type": "box",
+      "id": "hdr",
+      "x": 46,
+      "y": 16,
+      "w": 1108,
+      "h": 76,
+      "tone": "peach",
+      "title": "One window, five detectors",
+      "size": 12,
+      "lines": [
+        "Every 0.1 s a 1 s window (50 steps of 20 ms, about 17 signals) is scored by all five; only the place of the physics differs.",
+        "All scaling, residual spreads and thresholds come from normal recordings 1 to 5; D2 to D4 are scored by their worst signal."
+      ]
+    },
+    {
+      "type": "group",
+      "id": "main",
+      "x": 46,
+      "y": 124,
+      "w": 1108,
+      "h": 442,
+      "tab": "Score one window"
+    },
+    {
+      "type": "row",
+      "y": 150,
+      "h": 86,
+      "x0": 66,
+      "x1": 1134,
+      "gap": 24,
+      "items": [
+        {
+          "type": "box",
+          "id": "win",
+          "tone": "peach",
+          "number": 1,
+          "title": "Input window",
+          "size": 12,
+          "lines": [
+            "1 s trailing, 20 ms steps, 50 × ~17",
+            "scaled with train mean and std"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "res",
+          "tone": "purple",
+          "number": 2,
+          "title": "Physics residuals",
+          "size": 12,
+          "lines": [
+            "kept R1 to R5 on raw values",
+            "(res − median) ÷ MAD of train rows"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "d1",
+          "tone": "blue",
+          "number": 3,
+          "title": "D1 score",
+          "size": 12,
+          "lines": [
+            "largest |scaled residual|",
+            "1 s trailing mean, masked < 5 km/h"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "ae",
+      "x": 66,
+      "y": 270,
+      "w": 450,
+      "h": 92,
+      "tone": "green",
+      "number": 4,
+      "title": "Same autoencoder, three versions",
+      "cell_arrows": false,
+      "cell_gap": 10,
+      "cells": [
+        {
+          "title": "D2",
+          "line": "signals in"
+        },
+        {
+          "title": "D3",
+          "line": "+ residual inputs"
+        },
+        {
+          "title": "D4",
+          "line": "+ *λ* × penalty"
+        }
+      ]
+    },
+    {
+      "type": "box",
+      "id": "recon",
+      "x": 540,
+      "y": 270,
+      "w": 220,
+      "h": 92,
+      "tone": "purple",
+      "number": 5,
+      "title": "Reconstruction score",
+      "size": 12,
+      "lines": [
+        "worst signal's error,",
+        "over its own limit"
+      ]
+    },
+    {
+      "type": "box",
+      "id": "d5",
+      "x": 784,
+      "y": 270,
+      "w": 350,
+      "h": 92,
+      "tone": "blue",
+      "number": 6,
+      "title": "D5 fused score",
+      "size": 12,
+      "lines": [
+        "max(D1 ÷ *τ*_{1}, D2 ÷ *τ*_{2})",
+        "no training, no attack labels"
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "win.bottom",
+      "to": "ae.top@0.36",
+      "label": "signals",
+      "label_at": "middle",
+      "label_side": "left"
+    },
+    {
+      "type": "arrow",
+      "from": "res.bottom",
+      "to": "ae.top@0.85",
+      "via_y": 253,
+      "label": "residuals: D3 input, D4 loss",
+      "label_at": [
+        608,
+        249
+      ],
+      "label_anchor": "start"
+    },
+    {
+      "type": "arrow",
+      "from": "ae.right",
+      "to": "recon.left"
+    },
+    {
+      "type": "arrow",
+      "from": "recon.right",
+      "to": "d5.left",
+      "label": "D2",
+      "label_at": "middle",
+      "label_side": "above"
+    },
+    {
+      "type": "arrow",
+      "from": "d1.bottom",
+      "to": "d5.top",
+      "label": "D1",
+      "label_at": "middle",
+      "label_side": "right"
+    },
+    {
+      "type": "row",
+      "y": 400,
+      "h": 76,
+      "x0": 66,
+      "x1": 1134,
+      "gap": 24,
+      "items": [
+        {
+          "type": "box",
+          "id": "tau",
+          "tone": "cyan",
+          "number": 7,
+          "title": "Frozen threshold",
+          "size": 12,
+          "lines": [
+            "99.9th pct of normal dump5 scores",
+            "one per detector and seed"
+          ]
+        },
+        {
+          "type": "diamond",
+          "id": "above",
+          "w": 220,
+          "title": "Above threshold?",
+          "lines": [
+            "score > *τ*"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "event",
+          "tone": "orange",
+          "number": 8,
+          "title": "Alarm event",
+          "thick": true,
+          "size": 12,
+          "lines": [
+            "windows merged across gaps < 1 s",
+            "a hit if within 2 s of an attack"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "recon.bottom",
+      "to": "tau.top@0.9",
+      "via_y": 374,
+      "label": "D2 to D4",
+      "label_at": [
+        540,
+        370
+      ],
+      "label_anchor": "end"
+    },
+    {
+      "type": "arrow",
+      "from": "d5.bottom",
+      "to": "tau.top@0.95",
+      "via_y": 386,
+      "label": "D1, D5",
+      "label_at": [
+        1000,
+        382
+      ],
+      "label_anchor": "start"
+    },
+    {
+      "type": "arrow",
+      "from": "above.right",
+      "to": "event.left",
+      "label": "YES",
+      "label_at": "middle",
+      "label_side": "above"
+    },
+    {
+      "type": "box",
+      "id": "none",
+      "x": 500,
+      "y": 500,
+      "w": 200,
+      "h": 46,
+      "tone": "gray",
+      "title": "No alarm",
+      "size": 12,
+      "lines": [
+        "next window, 0.1 s later"
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "above.bottom",
+      "to": "none.top",
+      "label": "NO",
+      "label_at": "middle",
+      "label_side": "right"
+    },
+    {
+      "type": "group",
+      "id": "checks",
+      "x": 46,
+      "y": 602,
+      "w": 1108,
+      "h": 104,
+      "tab": "Checks outside the score"
+    },
+    {
+      "type": "row",
+      "y": 624,
+      "h": 66,
+      "x0": 66,
+      "x1": 1134,
+      "gap": 24,
+      "connect": false,
+      "items": [
+        {
+          "type": "box",
+          "id": "c1",
+          "tone": "cyan",
+          "title": "Leakage guard",
+          "size": 12,
+          "lines": [
+            "dump6 loads only after the",
+            "thresholds-frozen tag"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "c2",
+          "tone": "cyan",
+          "title": "Fair size",
+          "size": 12,
+          "lines": [
+            "D3 weights within 5% of D2",
+            "same seeds 0 to 4, same data"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "c3",
+          "tone": "cyan",
+          "title": "Penalty test",
+          "size": 12,
+          "lines": [
+            "zero on consistent signals",
+            "*λ* ramped over first 20%"
+          ]
+        },
+        {
+          "type": "box",
+          "id": "c4",
+          "tone": "cyan",
+          "title": "Splice test",
+          "size": 12,
+          "lines": [
+            "spliced attack scores equal",
+            "full rescoring of one set"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "where",
+      "x": 46,
+      "y": 726,
+      "w": 1108,
+      "h": 100,
+      "tone": "gray",
+      "title": "Where the physics enters",
+      "cell_arrows": false,
+      "cells": [
+        {
+          "title": "D1",
+          "line": "it is the detector"
+        },
+        {
+          "title": "D2",
+          "line": "nowhere (baseline)"
+        },
+        {
+          "title": "D3",
+          "line": "extra inputs"
+        },
+        {
+          "title": "D4",
+          "line": "training loss only"
+        },
+        {
+          "title": "D5",
+          "line": "fused score"
+        }
+      ]
+    }
+  ]
+}
