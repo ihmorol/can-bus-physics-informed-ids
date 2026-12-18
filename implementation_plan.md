@@ -54,7 +54,7 @@ Each row says what we borrow, from where, and what we change. Locators are in th
 | Item | Value | Status |
 |---|---|---|
 | Machine | Ryzen 5 5625U, 8 GB RAM, no CUDA | Known (2026-11-23) |
-| Software | Python 3.11+ with `pandas`, `pyarrow`, `numpy`, `scipy`, `scikit-learn`, `matplotlib`, `torch` (CPU), `pyyaml`, `pytest` | `torch` and `pyarrow` missing on the laptop (2026-11-30) |
+| Software | Python 3.11+ with `pandas`, `pyarrow`, `numpy`, `scipy`, `scikit-learn`, `matplotlib`, `torch` (CPU), `pyyaml`, `pytest` | Installed on the laptop 2026-12-18 (Python 3.13.2): `torch` 2.9.1 CPU, `pyarrow` 25.0.1, `numpy` 2.2.4, `pandas` 2.3.3, `scipy` 1.16.2, `scikit-learn` 1.7.2, `matplotlib` 3.10.1, `PyYAML` 6.0.3, `pytest` 9.0.2 (pin these in `requirements.txt`) |
 | Data | X-CANIDS signal version, 7 normal recordings + 126 attack files, 1.19 GB zip, IEEE DataPort | Known. Not in Git. In this workspace under `data/signal/` since 2026-12-03 (`results/inventory.csv` matches) |
 | Training data | dump1–4, about 117 min of driving | Known |
 | Cost | None (public data, free software) | Known |
@@ -117,7 +117,7 @@ results/                    committed tables, figures and reports
 |---|---|
 | `work/split.json` | `{"train": ["dump1",…,"dump4"], "validation": ["dump5"], "test": ["dump6"], "idle": ["dump7"]}` |
 | `work/relations.json` | per relation: `formula`, `inputs`, `k`, `b` (or `k_g` per gear), `mask` rule, `train_r2`, `val_r2`, `val_mad`, `kept` (bool), `reason` |
-| `work/attacks/index.csv` | `set_id, shape, target, size_mult, size_phys, unit, f, start_s[], duration_s, seed, slot_ids[]` (one row per attack set; starts stored as a list) |
+| `work/attacks/index.csv` | `set_id, shape, target, size_mult, size_phys, unit, f, level, start_s[], duration_s, seed, slot_ids[]` (one row per attack set; starts stored as a list) |
 | `work/scaling.json` | per signal: `mean`, `std` (train only); per relation: residual `median`, `mad` (train only); per target: `sigma_s` |
 | `work/models/training_log.csv` | `det, seed, lambda, epoch, train_loss, val_recon, val_phys, params, wall_s` |
 | `work/thresholds.json` | per `(det, seed)`: `tau`, `percentile`, `boot_lo`, `boot_hi`, `n_windows`, `git_commit` |
@@ -131,7 +131,7 @@ An attack changes rows only inside its window. A trailing 1 s window is affected
 
 ### 4.5 Leakage and freeze guards (built into the code, not left to discipline)
 
-1. `data.load_recording(name, purpose)` allows `purpose ∈ {fit, scale, train, select, threshold}` only for dump1–5. dump6 loads only with `purpose="test"`, the dataset's attack files only with `purpose="side_check"`.
+1. `data.load_recording(name, purpose)` allows `purpose ∈ {fit, scale, train, select, threshold}` only for dump1–5. dump6 loads only with `purpose="test"`, the dataset's attack files only with `purpose="side_check"`. One exception (added 2026-12-18): `purpose="placement"` may read dump6, but only the four wheel-speed columns `386_WHL_SPD_FL/FR/RL/RR`, to place attacks at ≥ 5 km/h (WP3) and count slots (I7) before the freeze. Any other column with `placement` raises.
 2. `purpose="test"` raises an error unless `work/thresholds.json` exists **and** is committed in Git (unchanged against `HEAD`).
 3. λ selection, early stopping and scaling read only dump1–5 (`select`, `train`, `scale`).
 4. The attacked copy of dump5 used for debugging is created with `purpose="debug"` and its scores cannot be written under `work/thresholds.json` or `results/`.
@@ -182,6 +182,7 @@ Save findings in `results/data_facts.md` and log surprises in `decisions.md`. **
 - T1.2 Copy the data to `data/signal/`; re-run `src/inventory.py` and check that `results/inventory.csv` is unchanged (same row counts and lengths).
 - T1.3 Time one epoch of a dummy conv AE on 70,000 random windows; record it in `data_facts.md`.
 - T1.4 Create `config/experiment.yaml`, `src/canids/`, `tests/`, and the guards of §4.5 with their tests (T7.1).
+- T1.5 Add a GitHub Actions workflow (`.github/workflows/tests.yml`) that runs `pytest` on Python 3.13 with CPU `torch`; tests that need `data/` skip themselves when it is missing.
 
 **Done when** `pytest` passes and the inventory matches.
 
@@ -218,7 +219,7 @@ Edits values only; timing is untouched. Precedents in §2.
 | Drift | Add an offset growing linearly from 0 to Δ |
 | Freeze | Hold the target at its value at attack start |
 | Replay | Overwrite the target with its own values from an earlier part of dump6 (extension) |
-| Whole message | Offset, drift or freeze on all four wheel speeds; other units untouched |
+| Whole message | Offset, drift or freeze on all four wheel speeds; other units untouched. The same Δ for all four: size_mult × σ_s of `WHL_SPD_FL` (our choice, 2026-12-18) |
 | Full group | Multiply every speed signal, `N`, `LONG_ACCEL` and `YAW_RATE` by f, `LAT_ACCEL` by f². Final signal list after WP2 |
 | Partial group | Full group with `VS_TCU` untouched |
 
@@ -226,7 +227,7 @@ Edits values only; timing is untouched. Precedents in §2.
 - **Sizes:** Δ = 3, 10, 30 × σ_s, where σ_s = max(1.4826 × MAD of (signal − its centred 1 s moving average) on train data, the signal's DBC step). The floor is needed: without it `TEMP_ENG` has σ_s = 0 and its attacks add nothing (review 2026-12-14, P1). Values on dump1–4 (km/h, m/s², rpm, °C): `WHL_SPD_FL` 0.133, `CF_Clu_Vanz` 0.163, `LONG_ACCEL` 0.083, `YAW_RATE` 0.140, `N` 4.40, `TEMP_ENG` 0 → 0.75. Record Δ in physical units. Group: f ∈ {1.02, 1.05, 1.10}.
 - **Grid:** after every edit (single, whole message, group), round each edited value to its DBC step, then clip to the legal range (I5). Values off the DBC grid never occur on the real bus and would give learned detectors a shortcut (Lazeski et al. §3.2–3.4; review P2).
 - **Slope term:** if R2 keeps a `SLOPE_TCU` (gravity) term, the group attack scales only the motion part of `LONG_ACCEL`, not the gravity part (review P9).
-- **Placement:** 10 s attacks; starts drawn once from seed `20261130` among slots where speed ≥ 5 km/h for the whole attack, ≥ 30 s apart, covering ≤ ¼ of dump6. **The same slots are used for every attack set** (common slots make all comparisons paired, also across sizes and shapes).
+- **Placement:** read dump6 wheel speeds only, with `purpose="placement"` (§4.5). 10 s attacks; starts drawn once from seed `20261130` among slots where speed ≥ 5 km/h for the whole attack, ≥ 30 s apart, covering ≤ ¼ of dump6. **The same slots are used for every attack set** (common slots make all comparisons paired, also across sizes and shapes).
 - The full-group attacker must masquerade `WHL_SPD11`, `CLU11`, `EMS11`, `TCU12` and `ESP12`, i.e. several control units. State this as a strong attacker.
 - Core set count (calculated): offset and drift 2 × 6 targets × 3 sizes = 36; freeze 6; whole message 2 × 3 + 1 = 7; full group 3; partial group 3. **55 sets.** Replay (6 sets) is an extension.
 - **Attacker level** (a column in `index.csv`): offset, drift, freeze, replay L0; whole message L1; partial group L2; full group L3. L4 is not a fixed set; it is searched per detector in T7.5.
@@ -236,15 +237,15 @@ Edits values only; timing is untouched. Precedents in §2.
 ### WP4. D1 and windows (1–2 days)
 
 - T4.1 D1: residual per row with WP2 constants, scaled by train MAD; row score = max scaled |residual| over kept relations, trailing 1 s mean; a relation contributes 0 where masked. Save the arg-max relation. Read D1 at the window end times (every 0.1 s) so D1, D2–D4 and D5 score the same instants (review P6).
-- T4.2 Windows: trailing 1 s, step 0.1 s, every 4th row (20 ms, confirm with I1). Inputs: the signals of kept relations + `TEMP_ENG` + three context channels that no attack edits, `SAS_Angle`, `TPS` and `BRAKE_ACT` (about 17 channels; review P14, decided 2026-12-15). Scale with train mean and std. Trailing windows mean no alarm can start before an attack.
+- T4.2 Windows: trailing 1 s, step 0.1 s, every 4th row (20 ms, confirm with I1). Inputs: the signals of kept relations + `TEMP_ENG` + three context channels that no attack edits, `2B0_SAS_Angle`, `329_TPS` and `329_BRAKE_ACT` (EMS12 = 329; not `081_BRAKE_ACT`) (about 17 channels; review P14, decided 2026-12-15). Scale with train mean and std. Trailing windows mean no alarm can start before an attack.
 
 **Done when** D1 is small and stable on dump5 (plot) and window tensors for dump1–5 fit in memory.
 
 ### WP5. D2, D3, D4: train (3–4 days including runs)
 
-- T5.1 **D2:** Conv1D autoencoder, 2–3 conv layers down to a narrow middle, mirrored up; LeakyReLU; MSE. Adam, early stopping on dump5 reconstruction. **Score (review P11, decided 2026-12-15):** for each input signal channel, window error ÷ that channel's limit (mean + 3 SD of its window error on training data, as in [1] Eqs. 6–7); the score is the largest ratio. Save every channel's error and the window MSE (secondary score). The same rule scores D3 and D4. D3's residual channels are rebuilt but left out of the score, so physics reaches D3's score only through its inputs (our choice, for the same reason D4 is scored by reconstruction only).
+- T5.1 **D2:** Conv1D autoencoder, 2–3 conv layers down to a narrow middle, mirrored up; LeakyReLU; MSE. Adam, early stopping on dump5 reconstruction. **Score (review P11, decided 2026-12-15):** for each input signal channel, window error ÷ that channel's limit (mean + 3 SD of its window error on training data, as in [1] Eqs. 6–7); the score is the largest ratio. Save every channel's error and the window MSE (secondary score). The same rule scores D3 and D4. D3's residual channels are rebuilt but left out of the score, so physics reaches D3's score only through its inputs (our choice, for the same reason D4 is scored by reconstruction only). **Layers (our choice, 2026-12-18, from [4]'s 32-16-16-32 filters):** encoder `Conv1d(C→32,k5,p2)`, LeakyReLU(0.01), `Conv1d(32→16,k5,s2,p2)` (50→25 steps), LeakyReLU, `Conv1d(16→8,k5,p2)` (bottleneck 8×25); decoder `Conv1d(8→16,k5,p2)`, LeakyReLU, `ConvTranspose1d(16→32,k4,s2,p1)` (25→50), LeakyReLU, `Conv1d(32→C,k5,p2)` with linear output. Batch 256, at most 200 epochs, patience 10, best weights restored.
 - T5.2 **D3:** same, plus the scaled residuals of T4.1 as extra input channels (reconstructed too). If D3 has more weights because of the extra channels, shrink its first layer to match D2 within 5%; note it.
-- T5.3 **D4:** loss = reconstruction + λ × mean squared scaled residual of the kept relations computed on the **reconstructed** signals, converted back to physical units (R2 needs a time difference inside the window; skip masked rows). Ramp λ from 0 over the first 20% of epochs. Score by reconstruction error only.
+- T5.3 **D4:** loss = reconstruction + λ × mean squared scaled residual of the kept relations computed on the **reconstructed** signals, converted back to physical units (R2 needs a time difference inside the window; skip masked rows). Ramp λ from 0 over the first 20% of epochs. Score by reconstruction error only. The penalty's row mask comes from the **input** window's signals, and early stopping cannot stop before the λ ramp is complete (both our choice, 2026-12-18).
 - T5.4 λ selection: train D4 for λ ∈ {0.1, 0.3, 1, 3} × 5 seeds; pick the largest λ whose mean dump5 reconstruction error is within 10% of D2's. Never look at attack results.
 - T5.5 Table: params, dump5 reconstruction error and dump5 physics penalty for D2, D3, D4 (mean ± SD over seeds). If D4's penalty equals D2's, that is a finding, not a bug.
 
@@ -264,8 +265,8 @@ Edits values only; timing is untouched. Precedents in §2.
 - T7.1 Score normal dump6 and idle dump7; then each attack set by splicing (§4.4).
 - T7.2 An attack is **detected** if an alarm event overlaps it or starts within 2 s after it ends; such alarms are not false alarms. Delay = first alarm − attack start.
 - T7.3 False alarms per hour on normal dump6 and dump7 for every detector and seed, side by side, plus the row-level FPR. On dump7 D1 (and the D1 half of D5) is silent by construction, because the car never exceeds the 5 km/h mask; report dump7 for D2–D4 and say so (review P5). Next to every detection rate, report the chance-hit rate = false alarms per hour × 13 s ÷ 3,600 s (review P10).
-- T7.4 AUROC per attack set from row labels and raw scores.
-- T7.5 **Threshold-aware attacker (L4).** Runs only after the freeze (WP6). For offset and drift on `WHL_SPD_FL`, `CF_Clu_Vanz` and `LONG_ACCEL`, the first 50 common slots, every detector and seed: find the largest size in [0, 30 × σ_s] that raises no alarm, by bisection on the frozen threshold (about 8 scorings per instance; sizes rounded to the DBC step; stop when the interval is one DBC step). The attacker has query access to the score, not gradients. Bisection assumes detection grows with size; check this on a 10-point size grid for `WHL_SPD_FL` offset and report any instance where it does not. About 2 × 3 × 5 detectors × 5 seeds × 50 × 8 ≈ 60,000 window scorings, minutes on the CPU. Output `results/hidden_size.csv`.
+- T7.4 AUROC per attack set from row labels and raw scores. A window counts as attacked (positive) if **any** of its rows is attacked (our choice, 2026-12-18).
+- T7.5 **Threshold-aware attacker (L4).** Runs only after the freeze (WP6). For offset and drift on `WHL_SPD_FL`, `CF_Clu_Vanz` and `LONG_ACCEL`, the first 50 common slots, every detector and seed: find the largest size in [0, 30 × σ_s] that raises no alarm, by bisection on the frozen threshold (about 8 scorings per instance; sizes rounded to the DBC step; stop when the interval is one DBC step). The attacker has query access to the score, not gradients. Bisection assumes detection grows with size; check this on a 10-point size grid for `WHL_SPD_FL` offset and report any instance where it does not. About 2 × 3 × 5 detectors × 5 seeds × 50 × 8 ≈ 60,000 window scorings, minutes on the CPU. Output `results/hidden_size.csv`. **Edge cases (2026-12-18):** if the unedited slot already alarms, mark `baseline_alarm` and leave the instance out of the medians; if even 30 × σ_s stays hidden, mark `censored` and record 30 × σ_s; if the smallest step alarms, record 0. Columns of `hidden_size.csv`: `det, seed, shape, target, slot_id, hidden_sigma, hidden_phys, unit, n_queries, censored, baseline_alarm, monotonic_ok`.
 
 **Done when** `results/instances.parquet`, `main_results.csv`, `false_alarms.csv` and `hidden_size.csv` exist and the counts match §4.3.
 
