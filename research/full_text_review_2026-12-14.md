@@ -43,7 +43,7 @@ New facts from the papers that the plan can use:
 - **Message periods** ([1] Table II p.6): ESP12 (220h), EMS11 (316h), EMS12 (329h), TCU12 (112h), TCU13 (113h) and SAS11 (2B0h) every 10 ms; WHL_SPD11 (386h) and CLU11 (4F1h) every 20 ms. This answers WP0 item I1 from the source; a check on dump1 is still cheap.
 - **[1] tuned its window and sampling interval** by AUC on a test set with attacks (§V-A2, Fig. 7). Its settings are not neutral defaults to copy.
 - **Per-signal scoring is standard**: [1] Eqs. 6–7, [4] Algorithm 2 and Fig. 7 (+0.02 to 0.03 AUROC over the plain mean on masquerade), N12 §III-A.
-- **Serial dependence limits how far into the tail a validation set can calibrate**: Xiang requires at least 100 independent blocks to resolve a 1% tail (Eq. 9, Table 1).
+- **Serial dependence limits how far into the tail a validation set can calibrate**: Xiang requires at least 100 calibration blocks, with the block length set by Eq. 9, to resolve a 1% tail (Table 1; "independent" corrected 2026-12-17).
 
 ## 4. Problems in the method and plan
 

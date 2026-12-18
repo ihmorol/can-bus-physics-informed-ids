@@ -2,7 +2,9 @@
 
 **CSE 4531 Computer Security, UIU. Revised proposal (Stage 2), 30 November 2026.** Theme T4: Machine Learning for Threat Detection.
 
-> **What changed since the 22 November version.** We read the core papers in full. Two of our four gap points already exist: a physics-only detector compared with learned ones (CADD [8], van Wyk [N3], PIWAD [N11]) and thresholds fixed on attack-free data at a set budget (X-CANIDS [1] itself). We also found that every study puts physics in a different place, and none compares the places. The project now centres on that comparison. Details: `research/gap_analysis/gap_analysis.md`.
+> **What changed since the 22 November version.** We read the core papers in full. Two of our four gap points already exist: a physics-only detector compared with learned ones (CADD [8], PIWAD [N11]) and thresholds fixed on attack-free data at a set budget (X-CANIDS [1] itself). We also found that every study puts physics in a different place, and none compares the places. The project now centres on that comparison. Details: `research/gap_analysis/gap_analysis.md`.
+
+> **Updated 18 December 2026: security framing.** The comparison is now made against attackers who know more at each step (levels L0 to L4), and we measure how large an attack stays hidden under each placement (RQ5). Approved 17 December; details in `research/gap_reassessment_2026-12-17.md`.
 
 ## 1. Problem
 
@@ -19,16 +21,19 @@ A car's signals obey physics: the four wheel speeds agree with vehicle speed, tu
 | Signal-level learned IDS | X-CANIDS [1], CANShield [4], CANival [N1] | No | Yes | Yes (X-CANIDS for [1], [N1]) | n/a |
 | Learned "physical relations" | Digital twin [3] (HCRL log), Seyedin & Becker [N13] (X-CANIDS) | No (learned) | Yes | Yes | No |
 | Physics rule checkers | SAID [7], CADD [8] | Yes | No / fitted | Yes, own vehicles | n/a |
-| Physics + learning, vehicles | Philip et al. [13], Vyas [16], Guo [15], van Wyk [N3] | Yes | Yes | No (sim, HIL) or 3 signals [N3] | No |
+| Physics + learning, vehicles | Philip et al. [13], Vyas [16], Guo [15] | Yes | Yes | No (sim, HIL) | No |
 | Physics + learning, other plants | PIWAD [N11], Zideh & Solanki [N5], Chahine & Noura [N4] | Yes | Yes | No | Inputs alone vs none vs physics only in [N11] Table VI, with labelled thresholds; no loss-only arm |
 
-**Also already done, so not claimed:** physics-only vs learned detectors in one study [8][N3][N11]; thresholds from attack-free data [1]; attackers that keep relations consistent, in industrial control [N7] and simulation [N12].
+**Also already done, so not claimed:** physics-only vs learned detectors in one study [8][N11]; thresholds from attack-free data [1]; attackers that keep relations consistent, in industrial control [N7] and simulation [N12].
 
 ## 3. Gap (within the 32 papers read)
 
 1. **Placement.** No comparison of physics as a training penalty alone against physics as inputs and as a fused score inside one detector, at one false-alarm budget ([N11] compares inputs alone with no physics, but has no loss-only arm and uses labelled thresholds).
 2. **Explicit vehicle equations on public real-car CAN.** Learners on real Hyundai logs use learned relations only [3][N13].
 3. **Consistent attacker on recorded CAN data.** Consistent attackers have been tested in ICS [N7] and simulation [N12], not on recorded CAN against physics-informed detectors.
+4. **What each placement costs the attacker.** The largest attack that stays hidden from an attacker who knows the detector has been measured for physics-only detectors outside CAN [N8]. Evasion of learned CAN detectors at three knowledge levels has been measured as a drop in detection rate, with no physics [Longari]. How large a hidden attack each physics placement allows has not, in the papers we read.
+
+Point 2 is the setting of the study, not a claim.
 
 Gao et al. (KBS 2025) and [N13] could not be read in full; both are read before any code is written.
 
@@ -37,9 +42,10 @@ Gao et al. (KBS 2025) and [N13] could not be read in full; both are read before 
 - **RQ1.** At the same false-alarm budget, does any physics placement detect more tampering than the data-only detector?
 - **RQ2.** Which placement gains most: inputs, training penalty or fused score?
 - **RQ3.** Does the physics-only detector match the best learned one?
-- **RQ4.** Which attacks evade every physics-using detector, and why?
+- **RQ4.** Which attacker level (L0 to L3) evades each placement, and why?
+- **RQ5.** Against an attacker who knows the detector's score and threshold (L4), how large a manipulation stays hidden under each placement?
 
-Expectations from the literature, to be checked rather than defended: physics-only is strong [N11][8]; a training penalty adds little because it cannot act on tampered test inputs [N11]; a fully consistent attack evades the physics-only check by construction [N14], and evades the learned detectors only if every channel they see is edited consistently [N11]. "No gain" is an acceptable result.
+Expectations from the literature, to be checked rather than defended: physics-only is strong [N11][8]; a training penalty adds little because it cannot act on tampered test inputs [N11]; a fully consistent attack evades the physics-only check by construction [N14], and evades the learned detectors only if every channel they see is edited consistently [N11]; against L4, a better model shrinks the hidden attack but does not remove it [N8]. "No gain" is an acceptable result.
 
 ## 5. Data
 
@@ -67,13 +73,13 @@ Figure 1 (`proposal/figures/methodology_flowchart.pdf`) shows the process. Five 
 | D4 | D2 + λ × physics penalty in training; scored by reconstruction only | Training penalty |
 | D5 | Late fusion of D1 and D2 scores (label-free rule) | Fused score |
 
-**Attacks** (edits to recording 6; timing unchanged): offset, drift, freeze and replay on single signals; all four wheel speeds together; a **full group** edit that keeps every kept relation true; and a **partial group** edit that misses one signal. Sizes are 3, 10 and 30 times each signal's short-term noise. Targets: one wheel speed, dashboard speed, forward acceleration, turning rate, engine speed, and engine temperature as a control with no physics partner.
+**Attacks** (edits to recording 6; timing unchanged): offset, drift, freeze and replay on single signals; all four wheel speeds together; a **full group** edit that keeps every kept relation true; and a **partial group** edit that misses one signal. Sizes are 3, 10 and 30 times each signal's short-term noise. Each attack is labelled by the least the attacker must know: L0 nothing about the physics (single-signal edits), L1 the message layout (all four wheel speeds), L2 which signals are related (partial group), L3 the relations themselves (full group). L4 knows the detector's score and frozen threshold and searches, by bisection, for the largest offset or drift that raises no alarm. Targets: one wheel speed, dashboard speed, forward acceleration, turning rate, engine speed, and engine temperature as a control with no physics partner.
 
 ## 7. Evaluation
 
 - Split by whole recording; recording 6 is test only.
 - One threshold per detector: the 99.9th percentile of scores on normal recording 5, frozen before testing (the practice of [1]).
-- Report detection rate per attack, size and target; false alarms per hour on normal recording 6 and idle recording 7; AUROC; time to first alarm; spread over 5 seeds.
+- Report detection rate per attack, size, target and attacker level; the largest hidden attack size per detector at L4, in physical units; false alarms per hour on normal recording 6 and idle recording 7; AUROC; time to first alarm; spread over 5 seeds.
 - A gain counts only if its paired bootstrap 95% interval excludes zero and it exceeds the spread across seeds.
 - Side check: the dataset's own attacks, reported separately.
 
@@ -112,7 +118,9 @@ IDs follow `project_proposal.md` §13, which gives read levels; DOIs are in `res
 [N4] Chahine, Noura, "Features over Architecture," Future Internet 18(6), 2026.
 [N5] Zideh, Solanki, "Multivariate physics-informed convolutional autoencoder...," SEGAN 44, 2025.
 [N7] Erba et al., "Constrained Concealment Attacks against Reconstruction-based Anomaly Detectors in ICS," ACSAC 2020.
+[N8] Urbina et al., "Limiting the Impact of Stealthy Attacks on Industrial Control Systems," ACM CCS 2016.
 [N11] Hussain et al., PIWAD, IEEE IoT-J, 2026.
 [N12] Mairaj ud din, Ahmed, "Model-Free Stealthy Attack on Vehicle Systems...," arXiv:2611.20293, 2026 (preprint).
 [N13] Seyedin, Becker, "Temporal Graph Neural Network-Based Anomaly Detection in in-Vehicle CAN-Bus Sensor Data," IEEE ETFA 2026.
+[Longari] Longari, Cerracchio, Carminati, Zanero, "Assessing the Resilience of Automotive Intrusion Detection Systems to Adversarial Manipulation," arXiv:2506.10620, 2025.
 [N14] Pasqualetti, Dörfler, Bullo, "Attack Detection and Identification in Cyber-Physical Systems," IEEE TAC 58(11), 2013.

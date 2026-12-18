@@ -55,14 +55,15 @@
 | [17] | Zhao et al., PSEAD, Electronics 2024 | ABS | "Physical semantics" ≠ physics; CAN-FD |
 | — | EVAD, Guo et al., IEEE TVT 68(6):5618–5628, 2019 | FULL* (accepted manuscript) | Physics picks sensor pairs; correlation detector; CADD's baseline |
 | — | Eslami, Yu, Pirani, arXiv:2604.15996, 2026 | FULL | Covert attacks consistent with the single-track model (CarSim, theory) |
-| — | SAVIOR, Quinonez et al., USENIX Security 2020 | FULL | Worst-case stealthy attacker vs physics detector (drones, RC car) |
+| — | SAVIOR, Quinonez et al., USENIX Security 2020 | FULL | Worst-case stealthy attacker vs physics detector (stealthy attacks on the drone; the rover only in ROC and camera-bias tests) |
 | — | Xiang et al., Electronics 2026 | FULL | Normal-only calibration; 11.1 alarm events per hour; within-recording split pitfall |
 | — | Lazeski et al., VehicleSec 2026 (WIP) | FULL | Shortcut learning on easy datasets; X-CANIDS possibly more realistic |
 | — | CITA, IoTAIEE 2026 | ABS | Fixed 10⁻³ false-alarm budget for a timing-based CAN IDS |
 | — | Luo et al., CA-GCN, IJAT 2025 | ABS + refs | Learned causal signal links; no physics; no overlap |
 | — | Gao et al., Knowledge-Based Systems 328:114237, 2025 | Search summaries only | Learned signal-relationship graph; reportedly not X-CANIDS; **must be read** |
 | — | LGOVAD, Xu, Zhang, Hou, AEJ 134:308–320, 2025 | ABS | Learned graph ODE on CAN-FD |
-| — | Dash et al., ACSAC 2019; Longari et al., ACM TCPS 2025 | ABS | Evasion of physics-model IDS (robots) and of CAN IDS |
+| — | Longari et al., arXiv 2506.10620, 2025 (ACM TCPS 2025 per screen) | FULL (2026-12-18; result tables spot-read) | Gradient evasion of six learned CAN IDSs at white, grey and black-box knowledge; average detection drop up to 30.88% (white box, DeepFool), about 10% grey and black (Table 11 p.20). Main prior work for our threat model |
+| — | Dash et al., ACSAC 2019 | ABS | Evasion of physics-model IDS (robots) |
 | — | Koltai et al., EuroS&PW 2026; Sharmin et al., JCS 2024; Loukas et al., Ad Hoc Netw. 2019 | ABS | Evaluation critique and surveys |
 
 ## 3. Removed from the source list
@@ -138,4 +139,6 @@
 | 2026-11-23 | Systematic screen of 136 abstracts. Core reset to 20 papers + DBC; [9], [10] dropped, [12] replaced by N10, [5], [6], [17] to reserve. |
 | 2026-11-30 | Full-text gap analysis: 22 papers read in full or close substitute, 10 by abstract. Added to core: N11 PIWAD (from reserve), N12 Mairaj ud din & Ahmed (new), N13 Seyedin & Becker (new), N14 Pasqualetti et al. (from reserve). Read levels updated. Confirmed [3] uses the HCRL log, not X-CANIDS. Gap coverage rewritten. |
 | 2026-12-14 | Full-text review ([full_text_review_2026-12-14.md](full_text_review_2026-12-14.md)): 15 papers re-read in full. Corrected: [1] Fig. 6 (Conv1D, not fully connected, weakest); [3] uses 10 signals from about 6.5 min; [8] FPR < 0.5% needs a 50-sample filter and its LSTM baseline was also run on real traces; N2 locator Tables 3–5; N11 Table VI already compares physics inputs alone with no physics. |
+| 2026-12-17 | Gap reassessment ([gap_reassessment_2026-12-17.md](gap_reassessment_2026-12-17.md)): 23 held papers reviewed; N3 is not physics; framing changed to an attacker-knowledge ladder (approved). |
+| 2026-12-18 | Longari et al. read in full and moved to reserve as FULL; [13] restored to `references/pdf/`, its numbers re-checked (F1 95.74%, p.1). |
 | 2026-11-30 | Downloaded the open-access copies of the core and five reserve papers to `references/pdf/` (not in Git; manifest in `references/README.md`). 25 of 30 held; N1 and N9 need a browser; N13, [15], [16] closed. |

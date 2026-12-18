@@ -46,6 +46,8 @@ Theory says such attackers cannot be seen by a detector that checks only those r
 
 We found no attacker that edits a whole relation group in recorded CAN data and is tested against physics-only, data-only and physics-informed detectors together.
 
+Two papers measure security differently. Against an attacker who knows the detector and its threshold, detection rate says little, because such an attacker stays under the threshold by design. Urbina et al. instead report the largest deviation the attacker can cause without an alarm, against the time between false alarms [N8, §4]. SAVIOR does the same on drones, with an attacker who holds a CUSUM statistic just under its threshold, and finds that a better physical model shrinks what the attacker can hide [SAVIOR, §3.4, §6]. Both study physics-only detectors. Longari et al. evade six learned CAN detectors with gradient methods at white, grey and black-box knowledge, and report the drop in detection rate: on average up to 30.88% in the white box and about 10% in the grey and black box [Longari, Table 11]. They also find that evasion often pushes the forged signal back to normal values, so the attack loses its point [Longari, §7.5]. Their detectors use no physics, and they do not measure how large an attack survives. We found no study that measures this hidden-attack size for learned or physics-informed learned detectors, or on CAN data.
+
 ## What this set leaves open
 
 Within the 32 papers read:
@@ -53,8 +55,11 @@ Within the 32 papers read:
 1. **Placement.** Physics has been added as inputs, as a loss and as a score. [N11] compares no physics, inputs only, physics only and a fusion on one dataset, but has no loss-only arm and sets thresholds with labels; [13] and [N5] mix loss and score so their effects cannot be split. No study compares the loss-only placement with the others at one false-alarm budget.
 2. **Explicit vehicle equations on public real-car CAN.** Vehicle studies with explicit physics in a learner use simulated or rig data [13][15][16]; real-car learners use learned relations [3][N13].
 3. **A consistent attacker on recorded CAN data,** tested against physics-informed detectors.
+4. **What each placement costs the attacker.** How much the attacker must know, and how large an attack stays hidden, under each placement of physics at one false-alarm budget. Measured so far only for physics-only detectors outside CAN [N8][SAVIOR].
 
-Already done, and therefore part of our method rather than our contribution: a physics-only detector next to learned ones [8][N3][N11], and thresholds fixed on attack-free data [1]. Two papers could not be read in full and must be checked before Stage 4: Gao et al. (Knowledge-Based Systems 2025), which learns signal relationships, and [N13].
+Point 2 is the setting of our study rather than a claim: ATHENA (a preprint we screened but did not read in full) already joins vehicle physics knowledge with rules mined from real-car CAN.
+
+Already done, and therefore part of our method rather than our contribution: a physics-only detector next to learned ones [8][N11], and thresholds fixed on attack-free data [1]. Two papers could not be read in full and must be checked before Stage 4: Gao et al. (Knowledge-Based Systems 2025), which learns signal relationships, and [N13].
 
 ## Methods at a glance
 
@@ -75,4 +80,4 @@ Already done, and therefore part of our method rather than our contribution: a p
 
 ## Sources (outside the word count)
 
-Full bibliographic entries, DOIs and read levels: `project_proposal.md` §13 and `research/literature_tracker.md`. Papers cited here without an ID (Lazeski et al., VehicleSec 2026; EVAD, IEEE TVT 2019; Eslami et al., arXiv:2604.15996) are on the tracker's reserve list.
+Full bibliographic entries, DOIs and read levels: `project_proposal.md` §13 and `research/literature_tracker.md`. Papers cited here without an ID (Lazeski et al., VehicleSec 2026; EVAD, IEEE TVT 2019; Eslami et al., arXiv:2604.15996; SAVIOR, Quinonez et al., USENIX Security 2020; Longari et al., arXiv:2506.10620) are on the tracker's reserve list.

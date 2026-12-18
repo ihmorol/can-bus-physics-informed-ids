@@ -10,6 +10,8 @@ The papers this project cites, as PDFs on your own machine. Updated 2026-11-30.
 
 **Result on 2026-11-30:** 25 of 30 sources are held locally (23 downloaded open-access, the DBC file, and the licensed copy of [13]). Two are open access but block scripts (N1, N9): open them in a browser and save them under the file name the script uses. Three are closed (N13, [15], [16]): request them through the UIU library. N13 is on the verification queue and must be read before Stage 4.
 
+**Update 2026-12-18:** 26 of 31 sources held. Added R-Longari (arXiv open access). The licensed copy of [13] was restored to `references/pdf/` from Git history; its checksum matches the row below. Read levels for every paper: `research/gap_reassessment_2026-12-17.md` §2.
+
 | ID | Paper | Local file (`references/pdf/`) | Version | How to get it | Source | SHA-256 (first 12) |
 |---|---|---|---|---|---|---|
 | [1] | Jeong et al., X-CANIDS, IEEE TVT 2024 (dataset paper) | 01_Jeong2024_X-CANIDS.pdf | arXiv v3 (= accepted IEEE TVT) | downloaded | [link](https://arxiv.org/pdf/2303.12278v3) | `2ac146e45fac` |
@@ -22,7 +24,7 @@ The papers this project cites, as PDFs on your own machine. Updated 2026-11-30.
 | [8] | Chen, Shin, Dadras, CADD, RAID 2024 | 08_Chen2024_CADD.pdf | author copy (RAID 2024, CC BY) | downloaded | [link](https://rtcl.eecs.umich.edu/rtclweb/assets/publications/2024/raid24-chen.pdf) | `c183f25dca9a` |
 | N2 | Ben Othmane et al., IEEE TDSC 2020 | N02_BenOthmane2020_speed-rpm.pdf | submitted version | downloaded | [link](https://www.osti.gov/servlets/purl/1971241) | `5d79be40028d` |
 | [14] | Wasicek et al., CAID, escar USA 2017 | 14_Wasicek2017_CAID.pdf | author PDF | downloaded | [link](https://www.weimerskirch.org/files/WasicekEtAl_CAIDS.pdf) | `846d124d2c41` |
-| [13] | Philip et al., PI-LSTM, IEEE ISI 2026 | 13_Philip2026_PI-LSTM.pdf | closed | closed; licensed copy held locally (not in Git) | [doi](https://doi.org/10.1109/ISI69914.2026.11685836) | `8d126dfab7ad` |
+| [13] | Philip et al., PI-LSTM, IEEE ISI 2026 | 13_Philip2026_PI-LSTM.pdf | closed | closed; licensed copy held locally (not in Git), restored 2026-12-18 | [doi](https://doi.org/10.1109/ISI69914.2026.11685836) | `8d126dfab7ad` |
 | [15] | Guo, Ye, Yang, IEEE TTE 2021 | — | closed | **closed**: UIU library | [doi](https://doi.org/10.1109/TTE.2020.3044524) |  |
 | [16] | Vyas, Padisala, Dey, ACC 2023 | — | closed | **closed**: UIU library | [doi](https://doi.org/10.23919/ACC55779.2023.10155846) |  |
 | N3 | van Wyk et al., IEEE T-ITS 2020 (read as dissertation Ch. 1) | N03_vanWyk2019_dissertation.pdf | PhD dissertation; Ch. 1 = the T-ITS paper | downloaded | [link](https://trace.tennessee.edu/bitstreams/fdb0ad76-1569-4215-8175-589cbf585c7c/download) | `af38a304b694` |
@@ -42,3 +44,4 @@ The papers this project cites, as PDFs on your own machine. Updated 2026-11-30.
 | R-Eslami | Eslami, Yu, Pirani, arXiv 2026 (reserve) | R_Eslami2026_covert-bicycle.pdf | arXiv v1 | downloaded | [link](https://arxiv.org/pdf/2604.15996v1) | `f999760a5f46` |
 | R-SAVIOR | Quinonez et al., SAVIOR, USENIX Security 2020 (reserve) | R_Quinonez2020_SAVIOR.pdf | USENIX open access | downloaded | [link](https://www.usenix.org/system/files/sec20-quinonez.pdf) | `08c94a08c072` |
 | R-Lazeski | Lazeski et al., VehicleSec 2026 (reserve) | R_Lazeski2026_shortcut-learning.pdf | USENIX open access | downloaded | [link](https://www.usenix.org/system/files/vehiclesec26-lazeski.pdf) | `49b7cce6e558` |
+| R-Longari | Longari, Cerracchio, Carminati, Zanero, evasion of CAN IDSs, arXiv 2025 (reserve; listed as ACM TCPS 2025 in our screen, not confirmed in the PDF) | R_Longari2025_CAN-evasion.pdf | arXiv v1 (26 pages) | downloaded 2026-12-18 | [link](https://arxiv.org/pdf/2506.10620v1) | `221a174acec6` |
