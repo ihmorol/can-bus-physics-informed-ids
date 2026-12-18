@@ -263,3 +263,23 @@ The text of the figure and sheet specs, `flowcharts.md` and `methodology.md` sti
 - **[13]:** restored copy matches the checksum; quoted numbers re-checked (F1 95.74%, p.1). Not re-read end to end.
 
 **Changed:** `proposal/proposal_v3.md` (gap 4, RQ4, RQ5, attack levels, evaluation, two references, N3 removed), `glossary.md` (codes L0 to L4, RQ5, Gap D; attacker level, threshold-aware attacker, largest hidden attack size, expected time between false alarms), `README.md` (status), `references/README.md` (R-Longari row, [13] restored), `research/literature_tracker.md` (Longari row, change log), `research/gap_reassessment_2026-12-17.md` (§2 counts, Gap C and D), `literature_review.md` (Longari sentence). Method figures in `docs/methodology/` are left for a GitHub issue.
+
+## 2026-12-18: Implementation plan synced with the GitHub issues
+
+**Trigger.** Implementation was split into vertical-slice issues #10 to #25 (epic #25). Writing them showed gaps or ambiguities in `implementation_plan.md` that a coding agent would otherwise fill by guessing. They were first written into the issues; this entry moves them into the plan so the plan and the issues agree. All of them come before any code, fitting or test scoring.
+
+**Corrections and choices now in the plan:**
+- **Guard exception (§4.5):** `purpose="placement"` may read dump6, but only the four wheel-speed columns. WP3 must place attacks at ≥ 5 km/h and I7 must count slots before the freeze; the old guard blocked dump6 until the freeze, so the plan contradicted itself. Wheel speed alone reveals nothing a detector is tuned on.
+- **`index.csv` (§4.3):** gains the `level` column (L0 to L3) that WP3 already required.
+- **CI (T1.5):** a GitHub Actions workflow runs `pytest`; data-dependent tests skip without `data/`.
+- **Whole-message attack (WP3):** one Δ for all four wheels, size_mult × σ_s of `WHL_SPD_FL` (our choice).
+- **Context channel (T4.2):** the brake channel is `329_BRAKE_ACT` (EMS12). The data also has `081_BRAKE_ACT`, which is not the one decided on 2026-12-15.
+- **D2 layers (T5.1):** fixed layer sizes, batch 256, at most 200 epochs (our choice, from [4]'s 32-16-16-32 filters), so every seed and placement uses the same network.
+- **D4 (T5.3):** the penalty mask comes from the input window; early stopping waits until the λ ramp is complete (our choice).
+- **AUROC (T7.4):** a window is positive if any of its rows is attacked (our choice).
+- **L4 search (T7.5):** explicit handling of an alarm already present before the edit (`baseline_alarm`, excluded), no alarm up to 30 × σ_s (`censored`), and an alarm at the smallest step (0); the output columns are fixed.
+
+**Also recorded:** the laptop's package versions (installed 2026-12-18) in §3, for `requirements.txt`.
+
+**Effect on the issues:** the slices no longer need their own `decisions.md` entries for these items; the "corrects the plan" notes in #12, #15 and #20 are now covered here.
+
